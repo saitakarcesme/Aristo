@@ -4,7 +4,6 @@ import {
   Archive,
   BarChart3,
   BookOpen,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
@@ -19,7 +18,6 @@ import {
   LayoutDashboard,
   Loader2,
   Menu,
-  MoreHorizontal,
   Paperclip,
   PanelLeftClose,
   PanelLeftOpen,
@@ -30,7 +28,6 @@ import {
   RotateCcw,
   Search,
   Send,
-  Sparkles,
   Square,
   Trash2,
   Wifi,
@@ -38,8 +35,14 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { ChangeEvent, KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
+import {
+  createResearchArtifact,
+  createResearchFilename,
+  parseResearchMarkdown,
+} from "./lib/research-export";
+import type { ResearchInlineSpan } from "./lib/research-export";
 
 type View = "research" | "archive" | "dashboard";
 type ResearchStatus =
@@ -65,6 +68,7 @@ type ResearchRecord = {
   query: string;
   status: ResearchStatus;
   model: string;
+  backendId?: string;
   duration: string;
   output: OutputFormat;
   progress: number;
@@ -84,8 +88,13 @@ type ResearchRecord = {
 };
 
 type LocalModel = {
+  id: string;
   name: string;
+  backendId: string;
+  backendLabel: string;
   size?: number;
+  digest?: string;
+  capabilities?: string[];
   details?: {
     parameter_size?: string;
     quantization_level?: string;
@@ -140,33 +149,7 @@ const DURATION_MS: Record<string, number | null> = {
   Continuous: null,
 };
 
-const RESEARCH_STAGES = [
-  {
-    title: "Framing the research question",
-    detail:
-      "Aristo is separating the central claim from the assumptions and defining what a useful answer must resolve.",
-  },
-  {
-    title: "Building an evidence map",
-    detail:
-      "The local model is organizing supporting evidence, counterarguments, uncertainties, and the claims that need fresh verification.",
-  },
-  {
-    title: "Comparing perspectives",
-    detail:
-      "Competing interpretations are being weighed so the final brief does not collapse a contested topic into one confident answer.",
-  },
-  {
-    title: "Synthesizing findings",
-    detail:
-      "The strongest conclusions are being assembled into a concise narrative with confidence levels and open questions.",
-  },
-  {
-    title: "Preparing the selected output",
-    detail:
-      "The report structure is being polished for the requested format and checked for clear section hierarchy.",
-  },
-] as const;
+const MAX_RESEARCH_LOGS = 24;
 
 const SAMPLE_RESULT = `# Local AI as research infrastructure
 
@@ -324,6 +307,19 @@ function nowLabel() {
   }).format(new Date());
 }
 
+function appendResearchLog(
+  logs: ResearchLog[],
+  nextLog: ResearchLog,
+  settleActiveAs: LogState = "done",
+) {
+  const settledLogs = logs.map((log) =>
+    log.state === "active" ? { ...log, state: settleActiveAs } : log,
+  );
+  const combined = [...settledLogs, nextLog];
+  if (combined.length <= MAX_RESEARCH_LOGS) return combined;
+  return [combined[0], ...combined.slice(-(MAX_RESEARCH_LOGS - 1))];
+}
+
 function formatElapsed(totalSeconds: number) {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -332,6 +328,27 @@ function formatElapsed(totalSeconds: number) {
     return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   }
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function formatWorkedFor(totalSeconds: number) {
+  const seconds = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const remainingSeconds = seconds % 60;
+  const parts: string[] = [];
+  if (hours) parts.push(`${hours} hour${hours === 1 ? "" : "s"}`);
+  if (minutes) parts.push(`${minutes} minute${minutes === 1 ? "" : "s"}`);
+  if (!hours && (!minutes || remainingSeconds)) {
+    parts.push(
+      `${remainingSeconds} second${remainingSeconds === 1 ? "" : "s"}`,
+    );
+  }
+  return parts.slice(0, 2).join(" ");
+}
+
+function formatModelSize(bytes?: number) {
+  if (!bytes || !Number.isFinite(bytes)) return "";
+  return `${(bytes / 1024 ** 3).toFixed(bytes >= 10 * 1024 ** 3 ? 0 : 1)} GB`;
 }
 
 function formatRelativeTime(
@@ -380,16 +397,6 @@ function formatTokens(value: number) {
   return String(value);
 }
 
-function slugify(value: string) {
-  return (
-    value
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 52) || "aristo-research"
-  );
-}
-
 function downloadBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
@@ -405,29 +412,135 @@ function StatusBadge({ status }: { status: ResearchStatus }) {
   return (
     <span className={`status-badge status-${status}`}>
       {status === "running" && <Loader2 size={12} aria-hidden="true" />}
-      {status === "completed" && <Check size={12} aria-hidden="true" />}
       {statusLabel[status]}
     </span>
   );
 }
 
+function ActivityEntries({ logs }: { logs: ResearchLog[] }) {
+  return (
+    <div
+      className="timeline"
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions text"
+    >
+      {logs.map((log) => (
+        <article className={`timeline-item is-${log.state}`} key={log.id}>
+          <div className="timeline-copy">
+            <div className="timeline-heading">
+              <h3>{log.title}</h3>
+              <time>{log.time}</time>
+            </div>
+            <p>{log.detail}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+function CompletedActivity({ logs }: { logs: ResearchLog[] }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <details
+      className="completed-activity"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>
+        <span>Research activity</span>
+        <small>
+          {logs.length} update{logs.length === 1 ? "" : "s"}
+        </small>
+      </summary>
+      {open && <ActivityEntries logs={logs} />}
+    </details>
+  );
+}
+
+function MarkdownInline({ spans }: { spans: ResearchInlineSpan[] }) {
+  return spans.map((span, index) => {
+    let node: ReactNode = span.text;
+    if (span.code) node = <code>{node}</code>;
+    if (span.bold) node = <strong>{node}</strong>;
+    if (span.italic) node = <em>{node}</em>;
+    if (span.strike) node = <s>{node}</s>;
+    if (span.href) {
+      node = (
+        <a href={span.href} target="_blank" rel="noreferrer">
+          {node}
+        </a>
+      );
+    }
+    return <span key={`${index}-${span.text.slice(0, 12)}`}>{node}</span>;
+  });
+}
+
 function ResearchMarkdown({ content }: { content: string }) {
+  const blocks = useMemo(() => parseResearchMarkdown(content), [content]);
   return (
     <div className="research-markdown">
-      {content.split("\n").map((line, index) => {
-        const key = `${index}-${line.slice(0, 18)}`;
-        if (line.startsWith("### ")) return <h4 key={key}>{line.slice(4)}</h4>;
-        if (line.startsWith("## ")) return <h3 key={key}>{line.slice(3)}</h3>;
-        if (line.startsWith("# ")) return <h2 key={key}>{line.slice(2)}</h2>;
-        if (line.startsWith("- ")) {
+      {blocks.map((block, index) => {
+        const key = `${index}-${block.type}`;
+        if (block.type === "heading") {
+          if (block.level <= 1) {
+            return <h2 key={key}><MarkdownInline spans={block.content} /></h2>;
+          }
+          if (block.level === 2) {
+            return <h3 key={key}><MarkdownInline spans={block.content} /></h3>;
+          }
+          return <h4 key={key}><MarkdownInline spans={block.content} /></h4>;
+        }
+        if (block.type === "paragraph") {
+          return <p key={key}><MarkdownInline spans={block.content} /></p>;
+        }
+        if (block.type === "list") {
+          const List = block.ordered ? "ol" : "ul";
           return (
-            <ul className="markdown-list" key={key}>
-              <li>{line.slice(2)}</li>
-            </ul>
+            <List className="markdown-list" key={key} start={block.ordered ? block.start : undefined}>
+              {block.items.map((item, itemIndex) => (
+                <li
+                  key={`${key}-${itemIndex}`}
+                  style={{ marginLeft: `${item.level * 18}px` }}
+                >
+                  <MarkdownInline spans={item.content} />
+                </li>
+              ))}
+            </List>
           );
         }
-        if (!line.trim()) return <div className="markdown-space" key={key} />;
-        return <p key={key}>{line}</p>;
+        if (block.type === "table") {
+          return (
+            <div className="markdown-table-wrap" key={key}>
+              <table>
+                <thead>
+                  <tr>
+                    {block.headers.map((cell, cellIndex) => (
+                      <th key={cellIndex}><MarkdownInline spans={cell} /></th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rowIndex) => (
+                    <tr key={rowIndex}>
+                      {row.map((cell, cellIndex) => (
+                        <td key={cellIndex}><MarkdownInline spans={cell} /></td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        if (block.type === "quote") {
+          return <blockquote key={key}><MarkdownInline spans={block.content} /></blockquote>;
+        }
+        if (block.type === "code") {
+          return <pre key={key}><code>{block.text}</code></pre>;
+        }
+        return <hr key={key} />;
       })}
     </div>
   );
@@ -480,6 +593,174 @@ function WaveChart({
         ) : null,
       )}
     </svg>
+  );
+}
+
+type SelectOption = {
+  value: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+};
+
+function SharpSelect({
+  label,
+  title,
+  value,
+  options,
+  onChange,
+  icon,
+  placement = "bottom",
+}: {
+  label: string;
+  title: string;
+  value: string;
+  options: SelectOption[];
+  onChange: (value: string) => void;
+  icon: ReactNode;
+  placement?: "top" | "bottom";
+}) {
+  const id = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [open, setOpen] = useState(false);
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
+  const [activeIndex, setActiveIndex] = useState(selectedIndex);
+  const selected = options[selectedIndex];
+
+  useEffect(() => {
+    if (!open) return;
+    const handleOutside = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || activeIndex < 0) return;
+    optionRefs.current[activeIndex]?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+  }, [activeIndex, open]);
+
+  function moveActive(direction: 1 | -1) {
+    if (options.length === 0) return;
+    let next = activeIndex;
+    for (let attempts = 0; attempts < options.length; attempts += 1) {
+      next = (next + direction + options.length) % options.length;
+      if (!options[next]?.disabled) break;
+    }
+    setActiveIndex(next);
+  }
+
+  function choose(option: SelectOption) {
+    if (option.disabled) return;
+    onChange(option.value);
+    setActiveIndex(options.indexOf(option));
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) {
+        setActiveIndex(selectedIndex);
+        setOpen(true);
+      } else {
+        moveActive(event.key === "ArrowDown" ? 1 : -1);
+      }
+      return;
+    }
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      const ordered = event.key === "Home" ? options : [...options].reverse();
+      const edgeOption = ordered.find((option) => !option.disabled);
+      if (edgeOption) setActiveIndex(options.indexOf(edgeOption));
+      setOpen(true);
+      return;
+    }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (open && options[activeIndex]) choose(options[activeIndex]);
+      else setOpen(true);
+      return;
+    }
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      setOpen(false);
+      return;
+    }
+    if (event.key === "Tab" && open) setOpen(false);
+  }
+
+  return (
+    <div
+      ref={rootRef}
+      className={`sharp-select is-${placement} ${open ? "is-open" : ""}`}
+      onKeyDown={handleKeyDown}
+    >
+      <button
+        ref={triggerRef}
+        type="button"
+        className="select-chip"
+        title={title}
+        role="combobox"
+        aria-label={`${label}: ${selected?.label ?? "Unavailable"}`}
+        aria-expanded={open}
+        aria-controls={`${id}-listbox`}
+        aria-activedescendant={
+          open && activeIndex >= 0 ? `${id}-option-${activeIndex}` : undefined
+        }
+        onClick={() => {
+          const fallbackIndex = options.findIndex((option) => !option.disabled);
+          setActiveIndex(selectedIndex >= 0 ? selectedIndex : fallbackIndex);
+          setOpen((current) => !current);
+        }}
+      >
+        {icon}
+        <span className="select-chip-value">{selected?.label ?? "Unavailable"}</span>
+        <ChevronDown size={12} aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          className="select-popover"
+          id={`${id}-listbox`}
+          role="listbox"
+          aria-label={label}
+        >
+          {options.map((option, index) => (
+            <button
+              ref={(element) => {
+                optionRefs.current[index] = element;
+              }}
+              type="button"
+              id={`${id}-option-${index}`}
+              role="option"
+              tabIndex={-1}
+              aria-selected={option.value === value}
+              disabled={option.disabled}
+              className={`${index === activeIndex ? "is-active" : ""} ${
+                option.value === value ? "is-selected" : ""
+              }`}
+              key={option.value || `empty-${index}`}
+              onPointerDown={(event) => event.preventDefault()}
+              onPointerMove={() => setActiveIndex(index)}
+              onClick={() => choose(option)}
+            >
+              <span>{option.label}</span>
+              {option.description && <small>{option.description}</small>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -567,57 +848,54 @@ function ResearchComposer({
       />
       <div className="composer-toolbar">
         <div className="composer-options">
-          <label className="select-chip" title="Local Ollama model">
-            <Sparkles size={14} aria-hidden="true" />
-            <select
-              value={model}
-              onChange={(event) => setModel(event.target.value)}
-              aria-label="Select local model"
-            >
-              {models.length === 0 ? (
-                <option value="">No local model</option>
-              ) : (
-                models.map((localModel) => (
-                  <option value={localModel.name} key={localModel.name}>
-                    {localModel.name}
-                  </option>
-                ))
-              )}
-            </select>
-            <ChevronDown size={12} aria-hidden="true" />
-          </label>
-          <label className="select-chip" title="Research duration">
-            <Clock size={14} aria-hidden="true" />
-            <select
-              value={duration}
-              onChange={(event) => setDuration(event.target.value)}
-              aria-label="Select research duration"
-            >
-              {DURATION_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={12} aria-hidden="true" />
-          </label>
-          <label className="select-chip" title="Output format">
-            <FileOutput size={14} aria-hidden="true" />
-            <select
-              value={output}
-              onChange={(event) =>
-                setOutput(event.target.value as OutputFormat)
-              }
-              aria-label="Select output format"
-            >
-              {OUTPUT_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={12} aria-hidden="true" />
-          </label>
+          <SharpSelect
+            label="Select local model"
+            title="Local Ollama model"
+            value={model}
+            onChange={setModel}
+            placement={compact ? "top" : "bottom"}
+            icon={<Cpu size={14} aria-hidden="true" />}
+            options={
+              models.length
+                ? models.map((localModel) => ({
+                    value: localModel.id,
+                    label: localModel.name,
+                    description: [
+                      localModel.backendLabel,
+                      localModel.details?.parameter_size,
+                      localModel.details?.quantization_level,
+                      formatModelSize(localModel.size),
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                  }))
+                : [{ value: "", label: "No local model", disabled: true }]
+            }
+          />
+          <SharpSelect
+            label="Select research duration"
+            title="Research duration"
+            value={duration}
+            onChange={setDuration}
+            placement={compact ? "top" : "bottom"}
+            icon={<Clock size={14} aria-hidden="true" />}
+            options={DURATION_OPTIONS.map((option) => ({
+              value: option,
+              label: option,
+            }))}
+          />
+          <SharpSelect
+            label="Select output format"
+            title="Output format"
+            value={output}
+            onChange={(value) => setOutput(value as OutputFormat)}
+            placement={compact ? "top" : "bottom"}
+            icon={<FileOutput size={14} aria-hidden="true" />}
+            options={OUTPUT_OPTIONS.map((option) => ({
+              value: option,
+              label: option,
+            }))}
+          />
         </div>
         <div className="composer-actions">
           <input
@@ -657,8 +935,8 @@ type SidebarProps = {
   view: View;
   collapsed: boolean;
   mobileOpen: boolean;
+  searchOpen: boolean;
   researches: ResearchRecord[];
-  relativeNow: number | null;
   ollamaState: "checking" | "connected" | "offline";
   onCollapse: () => void;
   onCloseMobile: () => void;
@@ -666,8 +944,6 @@ type SidebarProps = {
   onNew: () => void;
   onSearch: () => void;
   onOpenResearch: (research: ResearchRecord) => void;
-  onDelete: (research: ResearchRecord) => void;
-  onRename: (research: ResearchRecord) => void;
   onRefreshModels: () => void;
 };
 
@@ -675,8 +951,8 @@ function Sidebar({
   view,
   collapsed,
   mobileOpen,
+  searchOpen,
   researches,
-  relativeNow,
   ollamaState,
   onCollapse,
   onCloseMobile,
@@ -684,10 +960,69 @@ function Sidebar({
   onNew,
   onSearch,
   onOpenResearch,
-  onDelete,
-  onRename,
   onRefreshModels,
 }: SidebarProps) {
+  const sidebarRef = useRef<HTMLElement>(null);
+  const closeMobileRef = useRef(onCloseMobile);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    closeMobileRef.current = onCloseMobile;
+  }, [onCloseMobile]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    const animationFrame = window.requestAnimationFrame(() => {
+      const preferredTarget = sidebarRef.current?.querySelector<HTMLElement>(
+        ".mobile-close-button",
+      );
+      const firstTarget = sidebarRef.current?.querySelector<HTMLElement>(
+        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+      );
+      (preferredTarget ?? firstTarget)?.focus();
+    });
+
+    function handleMobileKeys(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeMobileRef.current();
+        return;
+      }
+      if (event.key !== "Tab" || !sidebarRef.current) return;
+      const focusable = Array.from(
+        sidebarRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getClientRects().length > 0);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleMobileKeys, true);
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      document.removeEventListener("keydown", handleMobileKeys, true);
+      const returnTarget = returnFocusRef.current;
+      returnFocusRef.current = null;
+      window.setTimeout(() => {
+        const anotherModalIsOpen = document.querySelector(
+          '[role="dialog"][aria-modal="true"]',
+        );
+        if (!anotherModalIsOpen && returnTarget?.isConnected) returnTarget.focus();
+      }, 0);
+    };
+  }, [mobileOpen]);
+
   return (
     <>
       <button
@@ -695,16 +1030,22 @@ function Sidebar({
         className={`sidebar-scrim ${mobileOpen ? "is-visible" : ""}`}
         onClick={onCloseMobile}
         aria-label="Close navigation"
+        tabIndex={-1}
       />
       <aside
+        ref={sidebarRef}
         id="aristo-sidebar"
         className={`sidebar ${collapsed ? "is-collapsed" : ""} ${
           mobileOpen ? "is-mobile-open" : ""
         }`}
+        role={mobileOpen ? "dialog" : undefined}
+        aria-modal={mobileOpen ? true : undefined}
+        aria-label={mobileOpen ? "Navigation" : undefined}
+        inert={searchOpen ? true : undefined}
+        aria-hidden={searchOpen ? true : undefined}
       >
         <div className="brand-row">
           <button type="button" className="brand" onClick={onNew}>
-            <span className="brand-mark">A</span>
             <span className="brand-name">Aristo</span>
           </button>
           <div className="brand-actions">
@@ -777,44 +1118,17 @@ function Sidebar({
                   onClick={() => onOpenResearch(research)}
                   title={research.title}
                 >
-                  <span className="recent-status-icon">
-                    {research.status === "running" ? (
-                      <Loader2 size={14} className="spin" aria-hidden="true" />
-                    ) : research.status === "completed" ? (
-                      <CheckCircle2 size={14} aria-hidden="true" />
-                    ) : (
-                      <Clock size={14} aria-hidden="true" />
-                    )}
-                  </span>
                   <span className="recent-copy">
                     <span>{research.title}</span>
-                    <small>
-                      {formatRelativeTime(
-                        research.updatedAt,
-                        research.status,
-                        relativeNow,
-                      )}
-                    </small>
                   </span>
+                  {research.status === "running" && (
+                    <Loader2
+                      size={13}
+                      className="recent-running spin"
+                      aria-label="Research running"
+                    />
+                  )}
                 </button>
-                <div className="recent-actions">
-                  <button
-                    type="button"
-                    onClick={() => onRename(research)}
-                    aria-label={`Rename ${research.title}`}
-                    title="Rename"
-                  >
-                    <MoreHorizontal size={14} aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(research)}
-                    aria-label={`Delete ${research.title}`}
-                    title="Delete"
-                  >
-                    <Trash2 size={13} aria-hidden="true" />
-                  </button>
-                </div>
               </div>
             ))}
           </div>
@@ -898,14 +1212,17 @@ export default function AristoApp() {
   const controllersRef = useRef(
     new Map<string, { controller: AbortController; attemptId: string }>(),
   );
-  const stageTimersRef = useRef(
-    new Map<string, { timer: number; attemptId: string }>(),
-  );
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchDialogRef = useRef<HTMLElement>(null);
   const searchReturnFocusRef = useRef<HTMLElement | null>(null);
+  const searchOpenRef = useRef(false);
+  const mobileNavOpenRef = useRef(false);
   const [searchIndex, setSearchIndex] = useState(0);
+
+  useEffect(() => {
+    mobileNavOpenRef.current = mobileNavOpen;
+  }, [mobileNavOpen]);
 
   const activeResearch = useMemo(
     () => researches.find((research) => research.id === activeResearchId) ?? null,
@@ -961,15 +1278,23 @@ export default function AristoApp() {
           const parsed = JSON.parse(saved) as ResearchRecord[];
           if (Array.isArray(parsed)) {
             setResearches(
-              parsed.map((research) => ({
-                ...research,
-                updatedAt:
-                  Number(research.updatedAt) ||
-                  Number(research.createdAt) ||
-                  Date.now(),
-                passesCompleted: research.passesCompleted ?? 0,
-                attachments: research.attachments ?? [],
-              })),
+              parsed.map((research) => {
+                const storedTitle = String(research.title || "").trim();
+                const wasAutoTruncated =
+                  Boolean(research.query) &&
+                  /(?:…|\.\.\.)$/.test(storedTitle) &&
+                  research.query.length > storedTitle.length;
+                return {
+                  ...research,
+                  title: wasAutoTruncated ? research.query : storedTitle,
+                  updatedAt:
+                    Number(research.updatedAt) ||
+                    Number(research.createdAt) ||
+                    Date.now(),
+                  passesCompleted: research.passesCompleted ?? 0,
+                  attachments: research.attachments ?? [],
+                };
+              }),
             );
           }
         }
@@ -1098,12 +1423,9 @@ export default function AristoApp() {
 
   useEffect(() => {
     const controllers = controllersRef.current;
-    const stageTimers = stageTimersRef.current;
     return () => {
       controllers.forEach(({ controller }) => controller.abort());
-      stageTimers.forEach(({ timer }) => window.clearInterval(timer));
       controllers.clear();
-      stageTimers.clear();
     };
   }, []);
 
@@ -1122,38 +1444,73 @@ export default function AristoApp() {
         models?: LocalModel[];
       };
       if (data.connected && data.models && data.models.length > 0) {
-        const availableNames = data.models.map((candidate) => candidate.name);
+        const savedModelId = window.localStorage.getItem("aristo-model-v1");
+        const preferredModel =
+          data.models.find((candidate) => candidate.id === savedModelId) ??
+          data.models.find((candidate) =>
+            candidate.name.startsWith("qwen3.6-27b-iq3m"),
+          ) ??
+          data.models[0];
         setModels(data.models);
         setModel((current) =>
-          data.models?.some((candidate) => candidate.name === current)
+          data.models?.some((candidate) => candidate.id === current)
             ? current
-            : (data.models?.[0]?.name ?? ""),
+            : (preferredModel?.id ?? ""),
         );
         setOllamaState("connected");
-        pauseUnrunnableResearches(availableNames);
-        setToast(`${data.models.length} local model found`);
+        reconcileResearchModels(data.models);
+        setToast(
+          `${data.models.length} local model${data.models.length === 1 ? "" : "s"} found`,
+        );
       } else {
         setModels([]);
         setModel("");
         setOllamaState("offline");
-        pauseUnrunnableResearches([]);
+        reconcileResearchModels([]);
       }
     } catch {
       setModels([]);
       setModel("");
       setOllamaState("offline");
-      pauseUnrunnableResearches([]);
+      reconcileResearchModels([]);
     }
   }
 
-  function pauseUnrunnableResearches(availableModelNames: string[]) {
+  useEffect(() => {
+    if (!model) return;
+    try {
+      window.localStorage.setItem("aristo-model-v1", model);
+    } catch {
+      // Model selection persistence is optional.
+    }
+  }, [model]);
+
+  function modelForResearch(
+    research: Pick<ResearchRecord, "model" | "backendId">,
+    availableModels = models,
+  ) {
+    return (
+      availableModels.find(
+        (candidate) =>
+          candidate.name === research.model &&
+          candidate.backendId === research.backendId,
+      ) ?? availableModels.find((candidate) => candidate.name === research.model)
+    );
+  }
+
+  function reconcileResearchModels(availableModels: LocalModel[]) {
     setResearches((current) => {
       let changed = false;
       const next = current.map((research) => {
+        const availableModel = modelForResearch(research, availableModels);
+        if (availableModel && research.backendId !== availableModel.backendId) {
+          changed = true;
+          return { ...research, backendId: availableModel.backendId };
+        }
         if (
           research.status !== "running" ||
           controllersRef.current.has(research.id) ||
-          availableModelNames.includes(research.model)
+          availableModel
         ) {
           return research;
         }
@@ -1162,17 +1519,18 @@ export default function AristoApp() {
           ...research,
           status: "paused" as ResearchStatus,
           updatedAt: Date.now(),
-          logs: [
-            ...research.logs,
+          logs: appendResearchLog(
+            research.logs,
             {
               id: `${research.id}-interrupted-${Date.now()}`,
               time: nowLabel(),
               title: "Research waiting for its local model",
               detail:
                 "The session was paused safely because its Ollama model is not currently available.",
-              state: "pending" as LogState,
+              state: "pending",
             },
-          ],
+            "pending",
+          ),
         };
       });
       return changed ? next : current;
@@ -1180,14 +1538,38 @@ export default function AristoApp() {
   }
 
   function openSearch() {
-    searchReturnFocusRef.current = document.activeElement as HTMLElement | null;
-    setSearchIndex(0);
-    setSearchOpen(true);
+    if (searchOpenRef.current) {
+      searchDialogRef.current?.querySelector<HTMLElement>("input")?.focus();
+      return;
+    }
+    const openingFromMobileNav = mobileNavOpenRef.current;
+    searchReturnFocusRef.current = openingFromMobileNav
+      ? document.querySelector<HTMLElement>(
+          '.mobile-header [aria-controls="aristo-sidebar"]',
+        )
+      : (document.activeElement as HTMLElement | null);
+    searchOpenRef.current = true;
+    const showSearch = () => {
+      setSearchIndex(0);
+      setSearchOpen(true);
+    };
+    if (openingFromMobileNav) {
+      setMobileNavOpen(false);
+      window.requestAnimationFrame(showSearch);
+    } else {
+      showSearch();
+    }
   }
 
   function closeSearch() {
+    if (!searchOpenRef.current) return;
+    searchOpenRef.current = false;
     setSearchOpen(false);
-    window.setTimeout(() => searchReturnFocusRef.current?.focus(), 0);
+    const returnTarget = searchReturnFocusRef.current;
+    searchReturnFocusRef.current = null;
+    window.setTimeout(() => {
+      if (returnTarget?.isConnected) returnTarget.focus();
+    }, 0);
   }
 
   function handleSearchKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -1242,20 +1624,11 @@ export default function AristoApp() {
     );
   }
 
-  function clearResearchTimer(researchId: string, attemptId?: string) {
-    const entry = stageTimersRef.current.get(researchId);
-    if (entry && (!attemptId || entry.attemptId === attemptId)) {
-      window.clearInterval(entry.timer);
-      stageTimersRef.current.delete(researchId);
-    }
-  }
-
   async function executeResearch(
     research: ResearchRecord,
     contextFiles: Attachment[] = research.attachments ?? [],
   ) {
     controllersRef.current.get(research.id)?.controller.abort();
-    clearResearchTimer(research.id);
     const controller = new AbortController();
     const attemptId = crypto.randomUUID();
     controllersRef.current.set(research.id, { controller, attemptId });
@@ -1269,44 +1642,6 @@ export default function AristoApp() {
     const isCurrentAttempt = () =>
       controllersRef.current.get(research.id)?.attemptId === attemptId;
 
-    function startStageUpdates() {
-      clearResearchTimer(research.id);
-      let stageIndex = 0;
-      const stageTimer = window.setInterval(() => {
-        if (!isCurrentAttempt()) return;
-        const stage = RESEARCH_STAGES[stageIndex];
-        if (!stage) return;
-
-        updateResearch(research.id, (current) => {
-          const completedLogs = current.logs.map((log) =>
-            log.state === "active"
-              ? { ...log, state: "done" as LogState }
-              : log,
-          );
-          const stageProgress = Math.min(88, 18 + stageIndex * 15);
-          return {
-            ...current,
-            progress:
-              current.duration === "Instant"
-                ? Math.max(current.progress, stageProgress)
-                : current.progress,
-            logs: [
-              ...completedLogs,
-              {
-                id: `${research.id}-${attemptId}-pass-${passNumber + 1}-stage-${stageIndex}`,
-                time: nowLabel(),
-                title: stage.title,
-                detail: stage.detail,
-                state: "active",
-              },
-            ],
-          };
-        });
-        stageIndex += 1;
-      }, 1900);
-      stageTimersRef.current.set(research.id, { timer: stageTimer, attemptId });
-    }
-
     try {
       while (!controller.signal.aborted) {
         if (
@@ -1319,13 +1654,31 @@ export default function AristoApp() {
           break;
         }
 
-        startStageUpdates();
+        const requestedPass = passNumber + 1;
+        const passStartedAt = Date.now();
+        updateResearch(research.id, (current) => ({
+          ...current,
+          logs: appendResearchLog(current.logs, {
+              id: `${research.id}-${attemptId}-pass-${requestedPass}-active`,
+              time: nowLabel(),
+              title:
+                requestedPass === 1
+                  ? "Building the first evidence-led brief"
+                  : `Strengthening the brief · pass ${requestedPass}`,
+              detail:
+                requestedPass === 1
+                  ? "The selected local model is turning the full question and attached context into a structured research brief. It is separating factual claims from interpretation, looking for contradictions, and making uncertainty explicit. The response is being organized around findings, evidence, limitations, and next actions. Aristo will preserve the completed pass before any further refinement begins."
+                  : "The saved draft is being reviewed as a checkpoint, not restarted from scratch. This pass is tightening weak claims, removing repetition, checking internal consistency, and improving the section structure for the chosen output. Token counts and GPU residency will be recorded when the model responds. The newest complete draft will replace the checkpoint only after the request succeeds.",
+              state: "active",
+            }),
+        }));
         const response = await fetch("/api/ollama", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             topic: research.query,
             model: research.model,
+            backendId: research.backendId,
             duration: research.duration,
             output: research.output,
             attachments: contextFiles,
@@ -1339,6 +1692,14 @@ export default function AristoApp() {
           promptTokens?: number;
           outputTokens?: number;
           error?: string;
+          gpu?: {
+            percent: number | null;
+            fullyLoaded: boolean | null;
+            backendLabel: string;
+            vramBytes?: number;
+            sizeBytes?: number;
+            checked?: boolean;
+          };
         };
 
         if (!response.ok || !data.content) {
@@ -1348,7 +1709,6 @@ export default function AristoApp() {
         }
         if (!isCurrentAttempt() || controller.signal.aborted) return;
 
-        clearResearchTimer(research.id, attemptId);
         draft = data.content;
         passNumber += 1;
         inputTokens += data.promptTokens ?? 0;
@@ -1356,6 +1716,16 @@ export default function AristoApp() {
         const finished =
           durationLimit === 0 ||
           (deadline !== null && Date.now() >= deadline);
+        const passSeconds = Math.max(
+          1,
+          Math.round((Date.now() - passStartedAt) / 1000),
+        );
+        const words = draft.trim().split(/\s+/).filter(Boolean).length;
+        const gpuDetail = data.gpu?.checked
+          ? data.gpu.fullyLoaded
+            ? `The model is fully resident on the GPU (${data.gpu.percent ?? 100}% of model memory).`
+            : `Ollama reported ${data.gpu.percent ?? 0}% GPU residency; the model may be partially offloaded.`
+          : "GPU residency could not be verified for this pass.";
 
         updateResearch(research.id, (current) => ({
           ...current,
@@ -1367,24 +1737,17 @@ export default function AristoApp() {
           outputTokens,
           result: draft,
           error: undefined,
-          logs: [
-            ...current.logs.map((log) =>
-              log.state === "active"
-                ? { ...log, state: "done" as LogState }
-                : log,
-            ),
-            {
+          logs: appendResearchLog(current.logs, {
               id: `${research.id}-${attemptId}-pass-${passNumber}-complete`,
               time: nowLabel(),
               title: finished
                 ? "Research brief completed"
                 : `Research pass ${passNumber} completed`,
               detail: finished
-                ? `The synthesis is ready and can now be exported as ${research.output}.`
-                : `A stronger draft has been saved locally. Aristo will keep researching until the ${research.duration.toLowerCase()} session ends.`,
-              state: finished ? "done" : "active",
-            },
-          ],
+                ? `The final checkpoint contains ${words.toLocaleString()} words and was produced in ${passSeconds} seconds for this pass. ${gpuDetail} The structured brief is ready to inspect and export as ${research.output}.`
+                : `A ${words.toLocaleString()}-word checkpoint was saved after ${passSeconds} seconds. ${gpuDetail} Aristo will use this complete draft as the starting point for the next pass until the ${research.duration.toLowerCase()} research window ends.`,
+              state: "done",
+            }),
         }));
 
         if (finished) {
@@ -1396,31 +1759,22 @@ export default function AristoApp() {
       }
 
       if (controller.signal.aborted || !isCurrentAttempt()) return;
-      clearResearchTimer(research.id, attemptId);
       updateResearch(research.id, (current) => ({
         ...current,
         status: "completed",
         progress: 100,
         updatedAt: Date.now(),
         result: draft || current.result,
-        logs: [
-          ...current.logs.map((log) =>
-            log.state === "active"
-              ? { ...log, state: "done" as LogState }
-              : log,
-          ),
-          {
+        logs: appendResearchLog(current.logs, {
             id: `${research.id}-${attemptId}-deadline`,
             time: nowLabel(),
             title: "Research window completed",
             detail: `The ${research.duration.toLowerCase()} session reached its target and the latest draft was preserved.`,
             state: "done",
-          },
-        ],
+          }),
       }));
       setToast("Research completed");
     } catch (error) {
-      clearResearchTimer(research.id, attemptId);
       if (controller.signal.aborted || !isCurrentAttempt()) return;
       const message =
         error instanceof Error
@@ -1431,18 +1785,13 @@ export default function AristoApp() {
         status: "failed",
         error: message,
         updatedAt: Date.now(),
-        logs: [
-          ...current.logs.map((log) =>
-            log.state === "active" ? { ...log, state: "error" as LogState } : log,
-          ),
-          {
+        logs: appendResearchLog(current.logs, {
             id: `${research.id}-${attemptId}-error`,
             time: nowLabel(),
             title: "Local model interrupted",
             detail: message,
             state: "error",
-          },
-        ],
+          }, "error"),
       }));
       setToast("Research needs attention");
     } finally {
@@ -1454,15 +1803,18 @@ export default function AristoApp() {
 
   useEffect(() => {
     if (!hydrated || ollamaState !== "connected") return;
-    const availableModelNames = models.map((candidate) => candidate.name);
-    pauseUnrunnableResearches(availableModelNames);
+    reconcileResearchModels(models);
     for (const research of researches) {
+      const availableModel = modelForResearch(research, models);
       if (
         research.status === "running" &&
-        availableModelNames.includes(research.model) &&
+        availableModel &&
         !controllersRef.current.has(research.id)
       ) {
-        void executeResearch(research);
+        void executeResearch({
+          ...research,
+          backendId: availableModel.backendId,
+        });
       }
     }
     // Running records are intentionally resumed from their last saved draft.
@@ -1486,15 +1838,25 @@ export default function AristoApp() {
       return;
     }
 
+    const localModel =
+      models.find((candidate) => candidate.id === selectedModel) ??
+      models.find((candidate) => candidate.name === selectedModel);
+    if (!localModel) {
+      setToast("The selected Ollama model is no longer available");
+      void refreshModels();
+      return;
+    }
+
     const id = crypto.randomUUID();
     const startedAt = Date.now();
     const durationMs = DURATION_MS[selectedDuration];
     const research: ResearchRecord = {
       id,
-      title: topic.length > 58 ? `${topic.slice(0, 58).trim()}…` : topic,
+      title: topic,
       query: topic,
       status: "running",
-      model: selectedModel,
+      model: localModel.name,
+      backendId: localModel.backendId,
       duration: selectedDuration,
       output: selectedOutput,
       progress: 8,
@@ -1516,7 +1878,7 @@ export default function AristoApp() {
           id: `${id}-start`,
           time: nowLabel(),
           title: "Research session started",
-          detail: `${selectedModel} is preparing a ${selectedDuration.toLowerCase()} research plan for ${selectedOutput} output.`,
+          detail: `${localModel.name} on ${localModel.backendLabel} is preparing the first checkpoint for the selected ${selectedDuration.toLowerCase()} research window. The complete question and every attached text file are being sent to the local model as bounded context. Aristo will record token counts, request timing, and GPU residency when the pass finishes. A draft is saved only after Ollama returns a complete response.`,
           state: "active",
         },
       ],
@@ -1534,7 +1896,6 @@ export default function AristoApp() {
   function pauseResearch(research: ResearchRecord) {
     controllersRef.current.get(research.id)?.controller.abort();
     controllersRef.current.delete(research.id);
-    clearResearchTimer(research.id);
     updateResearch(research.id, (current) => {
       const now = Date.now();
       const elapsedSeconds = current.startedAt
@@ -1552,21 +1913,14 @@ export default function AristoApp() {
             ? null
             : Math.max(0, current.deadline - now),
         updatedAt: now,
-        logs: [
-          ...current.logs.map((log) =>
-            log.state === "active"
-              ? { ...log, state: "pending" as LogState }
-              : log,
-          ),
-          {
+        logs: appendResearchLog(current.logs, {
             id: `${current.id}-pause-${now}`,
             time: nowLabel(),
             title: "Research paused",
             detail:
               "The latest completed draft and remaining time were saved on this device.",
             state: "pending",
-          },
-        ],
+          }, "pending"),
       };
     });
     setToast("Research paused");
@@ -1575,7 +1929,6 @@ export default function AristoApp() {
   function stopResearch(research: ResearchRecord) {
     controllersRef.current.get(research.id)?.controller.abort();
     controllersRef.current.delete(research.id);
-    clearResearchTimer(research.id);
     updateResearch(research.id, (current) => {
       const now = Date.now();
       return {
@@ -1586,20 +1939,13 @@ export default function AristoApp() {
             ? null
             : Math.max(0, current.deadline - now),
         updatedAt: now,
-        logs: [
-          ...current.logs.map((log) =>
-            log.state === "active"
-              ? { ...log, state: "pending" as LogState }
-              : log,
-          ),
-          {
+        logs: appendResearchLog(current.logs, {
             id: `${current.id}-stop-${now}`,
             time: nowLabel(),
             title: "Research stopped",
             detail: "No further model work will run unless this research is resumed.",
             state: "pending",
-          },
-        ],
+          }, "pending"),
       };
     });
     setToast("Research stopped");
@@ -1626,18 +1972,13 @@ export default function AristoApp() {
           ? resumedAt + remaining
           : null,
       remainingMs: remaining,
-      logs: [
-        ...research.logs.map((log) =>
-          log.state === "active" ? { ...log, state: "done" as LogState } : log,
-        ),
-        {
+      logs: appendResearchLog(research.logs, {
           id: `${research.id}-resume-${Date.now()}`,
           time: nowLabel(),
           title: "Research resumed",
           detail: "The local model is rebuilding context from the saved checkpoint.",
           state: "active",
-        },
-      ],
+        }),
     };
     updateResearch(research.id, () => resumed);
     void executeResearch(resumed);
@@ -1660,23 +2001,11 @@ export default function AristoApp() {
     if (!window.confirm(`Delete “${research.title}” from this device?`)) return;
     controllersRef.current.get(research.id)?.controller.abort();
     controllersRef.current.delete(research.id);
-    clearResearchTimer(research.id);
     setResearches((current) =>
       current.filter((candidate) => candidate.id !== research.id),
     );
     if (activeResearchId === research.id) setActiveResearchId(null);
     setToast("Research deleted");
-  }
-
-  function renameResearch(research: ResearchRecord) {
-    const nextTitle = window.prompt("Rename research", research.title)?.trim();
-    if (!nextTitle || nextTitle === research.title) return;
-    updateResearch(research.id, (current) => ({
-      ...current,
-      title: nextTitle,
-      updatedAt: Date.now(),
-    }));
-    setToast("Research renamed");
   }
 
   async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
@@ -1715,201 +2044,53 @@ export default function AristoApp() {
     setToast("Result copied");
   }
 
-  async function exportResearch(research: ResearchRecord) {
+  async function exportResearch(
+    research: ResearchRecord,
+    mode: "download" | "open" = "download",
+  ) {
     if (!research.result) return;
     setExportingId(research.id);
-    const baseName = slugify(research.title);
-    const title = research.title;
-    const content = research.result;
+    const previewWindow =
+      mode === "open" && research.output === "PDF"
+        ? window.open("about:blank", "_blank")
+        : null;
 
     try {
-      if (research.output === "MD" || research.output === "TXT") {
-        downloadBlob(
-          new Blob([content], {
-            type:
-              research.output === "MD" ? "text/markdown" : "text/plain",
-          }),
-          `${baseName}.${research.output.toLowerCase()}`,
-        );
-      } else if (research.output === "PDF") {
-        const pdfMake = (await import("pdfmake/build/pdfmake")).default;
-        const virtualFonts = (await import("pdfmake/build/vfs_fonts")).default;
-        pdfMake.addVirtualFileSystem(virtualFonts);
-        const body = content.split("\n").flatMap((line) => {
-          if (!line.trim()) return [{ text: "", margin: [0, 2] }];
-          if (line.startsWith("# ")) {
-            return [{ text: line.slice(2), style: "reportTitle" }];
-          }
-          if (line.startsWith("## ")) {
-            return [{ text: line.slice(3), style: "sectionHeading" }];
-          }
-          if (line.startsWith("### ")) {
-            return [{ text: line.slice(4), style: "subheading" }];
-          }
-          if (line.startsWith("- ")) {
-            return [{ ul: [line.slice(2)], margin: [0, 1, 0, 1] }];
-          }
-          return [{ text: line, margin: [0, 0, 0, 7] }];
-        });
-        const definition: Parameters<typeof pdfMake.createPdf>[0] = {
-          pageSize: "A4",
-          pageMargins: [52, 56, 52, 56],
-          defaultStyle: { font: "Roboto", fontSize: 10.5, lineHeight: 1.35 },
-          content: [
-            { text: title, style: "documentTitle" },
-            {
-              text: `Aristo · ${research.model} · ${research.duration}`,
-              style: "metadata",
-            },
-            ...body,
-          ],
-          styles: {
-            documentTitle: { fontSize: 24, bold: true, margin: [0, 0, 0, 7] },
-            metadata: { fontSize: 8.5, color: "#76502a", margin: [0, 0, 0, 24] },
-            reportTitle: { fontSize: 18, bold: true, margin: [0, 8, 0, 10] },
-            sectionHeading: { fontSize: 14, bold: true, margin: [0, 16, 0, 6] },
-            subheading: { fontSize: 11.5, bold: true, margin: [0, 10, 0, 4] },
-          },
-          footer: (currentPage, pageCount) => ({
-            text: `${currentPage} / ${pageCount}`,
-            alignment: "center",
-            color: "#756f66",
-            fontSize: 8,
-          }),
-        };
-        pdfMake.createPdf(definition).download(`${baseName}.pdf`);
-      } else if (research.output === "DOCX") {
-        const { Document, HeadingLevel, Packer, Paragraph } = await import("docx");
-        const children = [
-          new Paragraph({ text: title, heading: HeadingLevel.TITLE }),
-          ...content.split("\n").map(
-            (line) =>
-              new Paragraph({
-                text: line.replace(/^(?:#+|-)\s/, ""),
-                heading: line.startsWith("## ")
-                  ? HeadingLevel.HEADING_1
-                  : undefined,
-                bullet: line.startsWith("- ") ? { level: 0 } : undefined,
-              }),
-          ),
-        ];
-        const document = new Document({
-          sections: [{ properties: {}, children }],
-        });
-        downloadBlob(
-          await Packer.toBlob(document),
-          `${baseName}.docx`,
-        );
-      } else if (research.output === "XLSX") {
-        const XLSX = await import("xlsx");
-        let section = "Research brief";
-        const rows: string[][] = [];
-        for (const rawLine of content.split("\n")) {
-          const line = rawLine.trim();
-          if (!line) continue;
-          if (/^#{1,3}\s/.test(line)) {
-            section = line.replace(/^#{1,3}\s/, "");
-            continue;
-          }
-          rows.push([
-            section,
-            line.startsWith("- ") ? "Finding" : "Narrative",
-            line.replace(/^-\s/, ""),
-          ]);
-        }
-        const sheet = XLSX.utils.aoa_to_sheet([
-          [title],
-          [`Model: ${research.model}`],
-          [`Duration: ${research.duration}`],
-          [],
-          ["Section", "Type", "Content"],
-          ...rows,
-        ]);
-        sheet["!cols"] = [{ wch: 28 }, { wch: 14 }, { wch: 92 }];
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, sheet, "Research");
-        XLSX.writeFile(workbook, `${baseName}.xlsx`);
-      } else if (research.output === "PPTX") {
-        const PptxGenJS = (await import("pptxgenjs")).default;
-        const deck = new PptxGenJS();
-        deck.layout = "LAYOUT_WIDE";
-        deck.author = "Aristo";
-        deck.subject = research.query;
-        deck.title = research.title;
-        deck.theme = {
-          headFontFace: "Times New Roman",
-          bodyFontFace: "Times New Roman",
-          lang: "en-US",
-        };
-        const titleSlide = deck.addSlide();
-        titleSlide.background = { color: "FBFAF7" };
-        titleSlide.addText(title, {
-          x: 0.75,
-          y: 1.45,
-          w: 9.8,
-          h: 1.4,
-          fontFace: "Times New Roman",
-          fontSize: 30,
-          bold: true,
-          color: "191714",
-          margin: 0,
-        });
-        titleSlide.addText("Research brief · Aristo", {
-          x: 0.78,
-          y: 3.2,
-          w: 4,
-          h: 0.4,
-          fontFace: "Times New Roman",
-          fontSize: 14,
-          color: "9A6B36",
-          margin: 0,
-        });
-        const paragraphs = content
-          .replace(/^#+\s/gm, "")
-          .split(/\n\n+/)
-          .filter(Boolean);
-        const chunks: string[] = [];
-        let currentChunk = "";
-        for (const paragraph of paragraphs) {
-          if (currentChunk && currentChunk.length + paragraph.length > 950) {
-            chunks.push(currentChunk);
-            currentChunk = paragraph;
-          } else {
-            currentChunk = currentChunk
-              ? `${currentChunk}\n\n${paragraph}`
-              : paragraph;
-          }
-        }
-        if (currentChunk) chunks.push(currentChunk);
-        for (const chunk of chunks) {
-          const slide = deck.addSlide();
-          slide.background = { color: "FBFAF7" };
-          slide.addText("Research findings", {
-            x: 0.75,
-            y: 0.55,
-            w: 5,
-            h: 0.45,
-            fontSize: 21,
-            bold: true,
-            color: "191714",
-            margin: 0,
-          });
-          slide.addText(chunk, {
-            x: 0.78,
-            y: 1.25,
-            w: 11.5,
-            h: 5.5,
-            fontSize: 15,
-            color: "37322C",
-            fit: "shrink",
-            valign: "top",
-            margin: 0,
-          });
-        }
-        await deck.writeFile({ fileName: `${baseName}.pptx` });
+      if (previewWindow) {
+        previewWindow.document.title = "Preparing Aristo research…";
+        previewWindow.document.body.textContent = "Preparing research brief…";
+        previewWindow.document.body.style.fontFamily = "Times New Roman, serif";
+        previewWindow.document.body.style.padding = "32px";
       }
-      setToast(`${research.output} downloaded`);
+
+      const artifact = await createResearchArtifact({
+        title: research.title,
+        query: research.query,
+        content: research.result,
+        format: research.output,
+        model: `${research.model}${
+          research.backendId ? ` · ${research.backendId}` : ""
+        }`,
+        duration: research.duration,
+        createdAt: research.createdAt,
+        elapsedSeconds: research.elapsedSeconds,
+      });
+
+      if (mode === "open" && research.output === "PDF") {
+        const url = URL.createObjectURL(artifact.blob);
+        if (previewWindow) {
+          previewWindow.location.replace(url);
+        } else {
+          window.open(url, "_blank", "noopener,noreferrer");
+        }
+        window.setTimeout(() => URL.revokeObjectURL(url), 120_000);
+        setToast("PDF opened");
+      } else {
+        downloadBlob(artifact.blob, artifact.filename);
+        setToast(`${research.output} downloaded`);
+      }
     } catch {
+      previewWindow?.close();
       setToast("This export could not be created");
     } finally {
       setExportingId(null);
@@ -1920,18 +2101,11 @@ export default function AristoApp() {
     return (
       <section className="welcome-view">
         <div className="welcome-center">
-          <div className="eyebrow">
-            <span /> Private by design · Powered by Ollama
-          </div>
           <h1>
             Welcome, I am Aristo.
             <br />
             <em>Let&apos;s research.</em>
           </h1>
-          <p>
-            Ask a question, choose how deeply to investigate it, and let a local
-            model turn the work into a considered brief.
-          </p>
           <ResearchComposer
             query={query}
             setQuery={setQuery}
@@ -2046,67 +2220,47 @@ export default function AristoApp() {
               <span>{research.output}</span>
             </div>
             <h1>{research.title}</h1>
-            <p className="research-question">{research.query}</p>
+            {research.title.trim() !== research.query.trim() && (
+              <p className="research-question">{research.query}</p>
+            )}
 
-            <div className="research-progress-row">
-              <div className="research-progress-copy">
-                <span>{research.progress}%</span>
-                <span>{formatElapsed(research.elapsedSeconds)} elapsed</span>
-              </div>
-              <div
-                className="progress-track"
-                role="progressbar"
-                aria-label={`Research progress for ${research.title}`}
-                aria-valuenow={research.progress}
-                aria-valuemin={0}
-                aria-valuemax={100}
-              >
-                <span style={{ width: `${research.progress}%` }} />
-              </div>
-            </div>
-
-            <section className="live-work" aria-labelledby="live-work-title">
-              <div className="section-heading-row">
-                <div>
-                  <span className="section-label">Working notes</span>
-                  <h2 id="live-work-title">Live research activity</h2>
+            {research.status !== "completed" && (
+              <div className="research-progress-row">
+                <div className="research-progress-copy">
+                  <span>{research.progress}%</span>
+                  <span>{formatElapsed(research.elapsedSeconds)} elapsed</span>
                 </div>
-                {research.status === "running" && (
-                  <span className="live-indicator">
-                    <span /> Live
-                  </span>
-                )}
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label={`Research progress for ${research.title}`}
+                  aria-valuenow={research.progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <span style={{ width: `${research.progress}%` }} />
+                </div>
               </div>
-              <div
-                className="timeline"
-                aria-live="polite"
-                aria-busy={research.status === "running"}
+            )}
+
+            {research.status === "completed" ? (
+              <CompletedActivity logs={research.logs} />
+            ) : (
+              <section
+                className="live-work"
+                aria-label="Live research activity"
               >
-                {research.logs.map((log, index) => (
-                  <div className={`timeline-item is-${log.state}`} key={log.id}>
-                    <div className="timeline-rail">
-                      <span className="timeline-node">
-                        {log.state === "done" ? (
-                          <Check size={12} aria-hidden="true" />
-                        ) : log.state === "active" ? (
-                          <Loader2 size={12} className="spin" aria-hidden="true" />
-                        ) : log.state === "error" ? (
-                          <X size={12} aria-hidden="true" />
-                        ) : (
-                          <Clock size={11} aria-hidden="true" />
-                        )}
-                      </span>
-                      {index < research.logs.length - 1 && <span className="timeline-line" />}
-                    </div>
-                    <div className="timeline-copy">
-                      <time>{log.time}</time>
-                      <h3>{log.title}</h3>
-                      <p>{log.detail}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                <div className="activity-header">
+                  <span>Research activity</span>
+                  {research.status === "running" && (
+                    <span className="live-indicator">
+                      <span /> Live
+                    </span>
+                  )}
+                </div>
+                <ActivityEntries logs={research.logs} />
+              </section>
+            )}
 
             {research.error && (
               <div className="error-card" role="alert">
@@ -2121,7 +2275,55 @@ export default function AristoApp() {
               </div>
             )}
 
-            {research.result && (
+            {research.status === "completed" && research.result && (
+              <section className="completion-summary" aria-label="Completed research">
+                <p className="worked-for">
+                  Worked for {formatWorkedFor(research.elapsedSeconds)}
+                </p>
+                <p className="completion-copy">
+                  Aristo completed {research.passesCompleted ?? 1} local model
+                  {(research.passesCompleted ?? 1) === 1 ? " pass" : " passes"},
+                  preserved the final brief, and prepared the selected document.
+                </p>
+                <div className="artifact-row">
+                  <span className="artifact-icon">
+                    <FileText size={18} aria-hidden="true" />
+                  </span>
+                  <span className="artifact-copy">
+                    <strong>
+                      {createResearchFilename(research.title, research.output)}
+                    </strong>
+                    <small>
+                      {research.output} · {formatTokens(
+                        research.inputTokens + research.outputTokens,
+                      )} tokens · stored locally
+                    </small>
+                  </span>
+                  <span className="artifact-actions">
+                    {research.output === "PDF" && (
+                      <button
+                        type="button"
+                        className="soft-button"
+                        onClick={() => void exportResearch(research, "open")}
+                        disabled={exportingId === research.id}
+                      >
+                        Open
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="soft-button"
+                      onClick={() => void exportResearch(research)}
+                      disabled={exportingId === research.id}
+                    >
+                      <Download size={14} aria-hidden="true" /> Download
+                    </button>
+                  </span>
+                </div>
+              </section>
+            )}
+
+            {research.status === "completed" && research.result && (
               <section className="result-card" aria-labelledby="result-title">
                 <div className="result-card-header">
                   <div>
@@ -2153,7 +2355,11 @@ export default function AristoApp() {
                       onClick={() =>
                         beginResearch(
                           research.query,
-                          research.model,
+                          models.find(
+                            (candidate) =>
+                              candidate.name === research.model &&
+                              candidate.backendId === research.backendId,
+                          )?.id ?? model,
                           research.duration,
                           research.output,
                           [],
@@ -2274,7 +2480,13 @@ export default function AristoApp() {
                   <td>
                     <span className="format-chip">{research.output}</span>
                   </td>
-                  <td>{formatRelativeTime(research.updatedAt, research.status)}</td>
+                  <td>
+                    {formatRelativeTime(
+                      research.updatedAt,
+                      research.status,
+                      relativeNow,
+                    )}
+                  </td>
                   <td>
                     <div className="table-actions">
                       {research.result && (
@@ -2365,7 +2577,7 @@ export default function AristoApp() {
             <small>Largest single research session</small>
           </article>
           <article className="metric-card">
-            <div className="metric-icon"><Sparkles size={18} aria-hidden="true" /></div>
+            <div className="metric-icon"><History size={18} aria-hidden="true" /></div>
             <span>Day streak</span>
             <strong>{dayStreak} day{dayStreak === 1 ? "" : "s"}</strong>
             <small>Calculated from this local archive</small>
@@ -2491,8 +2703,8 @@ export default function AristoApp() {
         view={view}
         collapsed={sidebarCollapsed}
         mobileOpen={mobileNavOpen}
+        searchOpen={searchOpen}
         researches={researches}
-        relativeNow={relativeNow}
         ollamaState={ollamaState}
         onCollapse={() => setSidebarCollapsed((current) => !current)}
         onCloseMobile={() => setMobileNavOpen(false)}
@@ -2503,12 +2715,14 @@ export default function AristoApp() {
         onNew={createNewResearch}
         onSearch={openSearch}
         onOpenResearch={openResearch}
-        onDelete={deleteResearch}
-        onRename={renameResearch}
         onRefreshModels={() => void refreshModels()}
       />
 
-      <main className="main-area">
+      <main
+        className="main-area"
+        inert={mobileNavOpen || searchOpen ? true : undefined}
+        aria-hidden={mobileNavOpen || searchOpen ? true : undefined}
+      >
         <div className="mobile-header">
           <button
             type="button"
@@ -2521,7 +2735,6 @@ export default function AristoApp() {
             <Menu size={19} aria-hidden="true" />
           </button>
           <button type="button" className="mobile-brand" onClick={createNewResearch}>
-            <span className="brand-mark">A</span>
             Aristo
           </button>
           <button
