@@ -58,6 +58,7 @@ export function useFocusTrap({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+    const restoreFocus = restoreFocusRef?.current ?? null;
     const inertTarget = document.querySelector<HTMLElement>(inertSelector);
     const alreadyInert = inertTarget?.hasAttribute("inert") ?? false;
     inertTarget?.setAttribute("inert", "");
@@ -114,8 +115,8 @@ export function useFocusTrap({
       if (trapIndex >= 0) activeTraps.splice(trapIndex, 1);
       if (!alreadyInert) inertTarget?.removeAttribute("inert");
       queueMicrotask(() => {
-        const returnTarget = restoreFocusRef?.current?.isConnected
-          ? restoreFocusRef.current
+        const returnTarget = restoreFocus?.isConnected
+          ? restoreFocus
           : previousFocus?.isConnected
             ? previousFocus
             : null;
