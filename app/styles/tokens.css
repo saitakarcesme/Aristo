@@ -1,0 +1,32 @@
+:root {
+  color-scheme: dark;
+  --page-bg: #000000;
+  --sidebar-bg: #0d0d0d;
+  --surface-primary: #212121;
+  --surface-secondary: #2f2f2f;
+  --surface-menu: #353535;
+  --surface-hover: #212121;
+  --surface-pressed: #2a2a2a;
+  --text-primary: #ffffff;
+  --text-secondary: #afafaf;
+  --text-tertiary: #8f8f8f;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-faint: rgba(255, 255, 255, 0.05);
+  --user-bubble: #ececec;
+  --user-text: #0d0d0d;
+  --danger: #ff6767;
+  --success: #52c47a;
+  --sidebar-width: 260px;
+  --sidebar-collapsed-width: 52px;
+  --header-height: 52px;
+  --thread-width: 768px;
+  --composer-height: 52px;
+  --composer-radius: 28px;
+  --menu-radius: 16px;
+  --font-sans: -apple-system-body, ui-sans-serif, -apple-system, "system-ui",
+    "Segoe UI", Helvetica, "Apple Color Emoji", Arial, "sans-serif",
+    "Segoe UI Emoji", "Segoe UI Symbol";
+  --shadow-menu:
+    0 8px 16px rgba(0, 0, 0, 0.32), inset 0 0 1px rgba(255, 255, 255, 0.2),
+    0 0 1px rgba(0, 0, 0, 0.62);
+}
