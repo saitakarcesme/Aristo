@@ -29,8 +29,9 @@ test("sidebar uses the captured ChatGPT glyph geometry instead of Lucide substit
 });
 
 test("sidebar icon boxes and profile geometry stay aligned with the reference", async () => {
-  const [sidebar, styles, responsiveStyles] = await Promise.all([
+  const [sidebar, brand, styles, responsiveStyles] = await Promise.all([
     readProjectFile("app/components/Sidebar.tsx"),
+    readProjectFile("app/components/Brand.tsx"),
     readProjectFile("app/styles/sidebar.css"),
     readProjectFile("app/styles/responsive.css"),
   ]);
@@ -52,4 +53,14 @@ test("sidebar icon boxes and profile geometry stay aligned with the reference", 
   assert.match(styles, /\.profile-device\s*\{[\s\S]*?margin-right:\s*10px/);
   assert.doesNotMatch(responsiveStyles, /Sait Akarçeşme · Local/);
   assert.match(responsiveStyles, /Sait Akarçeşme · Pro/);
+
+  assert.match(brand, /<span className="brand-product">CheapGPT<\/span>/);
+  assert.match(brand, /<span className="brand-plan">Pro<\/span>/);
+  assert.match(styles, /\.sidebar-brand-row\s*\{[\s\S]*?padding:\s*0 23px 0 8px/);
+  assert.match(styles, /\.brand\s*\{[\s\S]*?padding:\s*0 10px/);
+  assert.match(styles, /\.brand\s*\{[\s\S]*?border-radius:\s*8px/);
+  assert.match(styles, /\.brand-name\s*\{[\s\S]*?font-size:\s*18px/);
+  assert.match(styles, /\.brand-name\s*\{[\s\S]*?letter-spacing:\s*-0\.015em/);
+  assert.match(styles, /\.brand-name\s*\{[\s\S]*?line-height:\s*26px/);
+  assert.match(styles, /\.brand-plan\s*\{[\s\S]*?color:\s*#afafaf/i);
 });

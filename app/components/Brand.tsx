@@ -10,7 +10,10 @@ export function Brand({ onActivate }: BrandProps) {
       onClick={onActivate}
       aria-label="CheapGPT home"
     >
-      <span className="brand-name">CheapGPT</span>
+      <span className="brand-name">
+        <span className="brand-product">CheapGPT</span>{" "}
+        <span className="brand-plan">Pro</span>
+      </span>
     </button>
   );
 }
