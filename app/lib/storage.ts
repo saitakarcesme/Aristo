@@ -10,6 +10,8 @@ import type {
   CheapGPTPreferences,
   ChatMessage,
   Conversation,
+  IntelligenceLevel,
+  MessageTokenUsage,
   PersistedCheapGPTState,
 } from "./types.ts";
 
@@ -35,6 +37,51 @@ function isMessage(value: unknown): value is ChatMessage {
   );
 }
 
+function isNonNegativeInteger(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= 0
+  );
+}
+
+function cleanMessageUsage(value: unknown): MessageTokenUsage | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const candidate = value as Partial<MessageTokenUsage>;
+  if (
+    !isNonNegativeInteger(candidate.promptTokens) ||
+    !isNonNegativeInteger(candidate.outputTokens) ||
+    !isNonNegativeInteger(candidate.totalDurationNs) ||
+    typeof candidate.model !== "string" ||
+    !candidate.model.trim()
+  ) {
+    return undefined;
+  }
+  return {
+    promptTokens: candidate.promptTokens,
+    outputTokens: candidate.outputTokens,
+    totalTokens: candidate.promptTokens + candidate.outputTokens,
+    totalDurationNs: candidate.totalDurationNs,
+    model: candidate.model,
+  };
+}
+
+function cleanMessage(message: ChatMessage): ChatMessage {
+  const usage = cleanMessageUsage(message.usage);
+  const completedAt = isNonNegativeInteger(message.completedAt)
+    ? message.completedAt
+    : undefined;
+  const messageWithoutUsage = { ...message };
+  delete messageWithoutUsage.usage;
+  delete messageWithoutUsage.completedAt;
+  return {
+    ...messageWithoutUsage,
+    status: message.status === "streaming" ? "stopped" : message.status,
+    ...(completedAt === undefined ? {} : { completedAt }),
+    ...(usage ? { usage } : {}),
+  };
+}
+
 function isConversation(value: unknown): value is Conversation {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Partial<Conversation>;
@@ -56,11 +103,7 @@ function cleanConversations(value: unknown) {
       ...conversation,
       messages: conversation.messages
         .filter(isMessage)
-        .map((message) => ({
-          ...message,
-          status:
-            message.status === "streaming" ? ("stopped" as const) : message.status,
-        }))
+        .map(cleanMessage)
         .slice(-MAX_MESSAGES_PER_CONVERSATION),
     }))
     .slice(0, MAX_CONVERSATIONS);
@@ -69,16 +112,33 @@ function cleanConversations(value: unknown) {
 function cleanPreferences(value: unknown): CheapGPTPreferences {
   if (!value || typeof value !== "object") return { ...DEFAULT_PREFERENCES };
   const candidate = value as Partial<CheapGPTPreferences>;
+  const legacy = value as { selectedModel?: unknown };
+  const intelligenceLevel = isIntelligenceLevel(candidate.intelligenceLevel)
+    ? candidate.intelligenceLevel
+    : DEFAULT_PREFERENCES.intelligenceLevel;
+  const legacyOverride =
+    typeof legacy.selectedModel === "string" ? legacy.selectedModel : "";
   return {
-    selectedModel:
-      typeof candidate.selectedModel === "string"
-        ? candidate.selectedModel
-        : DEFAULT_PREFERENCES.selectedModel,
+    intelligenceLevel,
+    modelOverride:
+      typeof candidate.modelOverride === "string"
+        ? candidate.modelOverride
+        : legacyOverride,
     sidebarCollapsed:
       typeof candidate.sidebarCollapsed === "boolean"
         ? candidate.sidebarCollapsed
         : DEFAULT_PREFERENCES.sidebarCollapsed,
   };
+}
+
+function isIntelligenceLevel(value: unknown): value is IntelligenceLevel {
+  return (
+    value === "instant" ||
+    value === "medium" ||
+    value === "high" ||
+    value === "extra-high" ||
+    value === "pro"
+  );
 }
 
 export function parsePersistedState(value: string | null): PersistedCheapGPTState {

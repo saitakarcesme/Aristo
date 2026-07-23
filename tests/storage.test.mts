@@ -39,7 +39,8 @@ test("round-trips local conversations and preferences", () => {
     activeConversationId: conversation.id,
     conversations: [conversation],
     preferences: {
-      selectedModel: "qwen:latest",
+      intelligenceLevel: "high" as const,
+      modelOverride: "qwen:latest",
       sidebarCollapsed: true,
     },
   };
@@ -51,7 +52,7 @@ test("round-trips local conversations and preferences", () => {
 test("migrates the previous storage namespace exactly once", () => {
   const { storage, values } = memoryStorage();
   const conversation = createConversation("qwen:latest", createUserMessage("Hi"));
-  const state = {
+  const legacyState = {
     version: 1 as const,
     activeConversationId: conversation.id,
     conversations: [conversation],
@@ -60,13 +61,68 @@ test("migrates the previous storage namespace exactly once", () => {
       sidebarCollapsed: false,
     },
   };
+  const migratedState = {
+    ...legacyState,
+    preferences: {
+      intelligenceLevel: "instant" as const,
+      modelOverride: "qwen:latest",
+      sidebarCollapsed: false,
+    },
+  };
 
-  values.set(LEGACY_STORAGE_KEY, JSON.stringify(state));
+  values.set(LEGACY_STORAGE_KEY, JSON.stringify(legacyState));
 
-  assert.deepEqual(loadPersistedState(storage), state);
-  assert.equal(values.get(CHEAPGPT_STORAGE_KEY), JSON.stringify(state));
+  assert.deepEqual(loadPersistedState(storage), migratedState);
+  assert.equal(values.get(CHEAPGPT_STORAGE_KEY), JSON.stringify(migratedState));
   assert.equal(values.has(LEGACY_STORAGE_KEY), false);
 
   values.set(LEGACY_STORAGE_KEY, JSON.stringify(emptyPersistedState()));
-  assert.deepEqual(loadPersistedState(storage), state);
+  assert.deepEqual(loadPersistedState(storage), migratedState);
+});
+
+test("keeps valid token usage and drops only malformed usage", () => {
+  const base = createConversation("qwen:latest", createUserMessage("Hi"));
+  const validMessage = {
+    id: "message-valid",
+    role: "assistant" as const,
+    content: "Hello",
+    createdAt: 100,
+    completedAt: 200,
+    status: "complete" as const,
+    usage: {
+      promptTokens: 8,
+      outputTokens: 3,
+      totalTokens: 999,
+      totalDurationNs: 12_000,
+      model: "qwen:latest",
+    },
+  };
+  const malformedMessage = {
+    ...validMessage,
+    id: "message-malformed",
+    usage: { ...validMessage.usage, promptTokens: -1 },
+  };
+  const parsed = parsePersistedState(
+    JSON.stringify({
+      version: 1,
+      activeConversationId: base.id,
+      conversations: [
+        { ...base, messages: [...base.messages, validMessage, malformedMessage] },
+      ],
+      preferences: {
+        intelligenceLevel: "instant",
+        modelOverride: "",
+        sidebarCollapsed: false,
+      },
+    }),
+  );
+
+  assert.deepEqual(parsed.conversations[0]?.messages[1]?.usage, {
+    promptTokens: 8,
+    outputTokens: 3,
+    totalTokens: 11,
+    totalDurationNs: 12_000,
+    model: "qwen:latest",
+  });
+  assert.equal(parsed.conversations[0]?.messages[2]?.usage, undefined);
 });

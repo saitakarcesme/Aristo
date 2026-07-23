@@ -1,5 +1,18 @@
 export { AlertIcon } from "./AlertIcon";
 export { CheckIcon } from "./CheckIcon";
+export {
+  ChatGPTMarkIcon,
+  SidebarDownloadAppsIcon,
+  SidebarLibraryIcon,
+  SidebarMoreIcon,
+  SidebarPanelIcon,
+  SidebarPluginsIcon,
+  SidebarProjectsIcon,
+  SidebarRecentsIcon,
+  SidebarScheduledIcon,
+  SidebarSearchHeaderIcon,
+  SidebarSearchIcon,
+} from "./ChatGPTSidebarIcons";
 export { ChevronIcon } from "./ChevronIcon";
 export { CloseIcon } from "./CloseIcon";
 export { ComposeIcon } from "./ComposeIcon";

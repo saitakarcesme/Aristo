@@ -1,5 +1,6 @@
 import type {
   Conversation,
+  IntelligenceLevel,
   MessageFeedback,
   OllamaModel,
   TextAttachment,
@@ -13,6 +14,8 @@ type ChatViewProps = {
   prompt: string;
   attachments: TextAttachment[];
   models: OllamaModel[];
+  intelligenceLevel: IntelligenceLevel;
+  modelOverride: string;
   selectedModel: string;
   connected: boolean;
   loadingModels: boolean;
@@ -23,6 +26,7 @@ type ChatViewProps = {
   onStop: () => void;
   onFiles: (files: File[]) => void;
   onRemoveAttachment: (attachmentId: string) => void;
+  onSelectIntelligence: (level: IntelligenceLevel) => void;
   onSelectModel: (model: OllamaModel) => void;
   onRefreshModels: () => void;
   onVoiceUnavailable: () => void;
@@ -35,6 +39,8 @@ export function ChatView({
   prompt,
   attachments,
   models,
+  intelligenceLevel,
+  modelOverride,
   selectedModel,
   connected,
   loadingModels,
@@ -45,6 +51,7 @@ export function ChatView({
   onStop,
   onFiles,
   onRemoveAttachment,
+  onSelectIntelligence,
   onSelectModel,
   onRefreshModels,
   onVoiceUnavailable,
@@ -68,6 +75,8 @@ export function ChatView({
           value={prompt}
           attachments={attachments}
           models={models}
+          intelligenceLevel={intelligenceLevel}
+          modelOverride={modelOverride}
           selectedModel={selectedModel}
           connected={connected}
           loadingModels={loadingModels}
@@ -78,6 +87,7 @@ export function ChatView({
           onStop={onStop}
           onFiles={onFiles}
           onRemoveAttachment={onRemoveAttachment}
+          onSelectIntelligence={onSelectIntelligence}
           onSelectModel={onSelectModel}
           onRefreshModels={onRefreshModels}
           onVoiceUnavailable={onVoiceUnavailable}

@@ -1,6 +1,6 @@
-import { PanelLeftOpen } from "lucide-react";
 import type { CheapGPTIconProps } from "./icon-types";
+import { SidebarPanelIcon } from "./ChatGPTSidebarIcons";
 
 export function PanelOpenIcon(props: CheapGPTIconProps) {
-  return <PanelLeftOpen aria-hidden="true" focusable="false" {...props} />;
+  return <SidebarPanelIcon {...props} />;
 }

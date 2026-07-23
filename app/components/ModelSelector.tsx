@@ -1,80 +1,116 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { useClickOutside } from "../hooks/use-click-outside";
 import { ChevronIcon } from "../icons";
-import type { OllamaModel } from "../lib/types";
-import { ModelMenu } from "./ModelMenu";
+import { intelligenceLabel } from "../lib/intelligence";
+import type { IntelligenceLevel, OllamaModel } from "../lib/types";
+import { ModelMenu, type ModelMenuInitialFocus } from "./ModelMenu";
 
 type ModelSelectorProps = {
   models: OllamaModel[];
+  intelligenceLevel: IntelligenceLevel;
+  modelOverride: string;
   selectedModel: string;
   connected: boolean;
   loading: boolean;
   error: string;
-  onSelect: (model: OllamaModel) => void;
+  onSelectIntelligence: (level: IntelligenceLevel) => void;
+  onSelectModel: (model: OllamaModel) => void;
   onRefresh: () => void;
 };
 
 export function ModelSelector({
   models,
+  intelligenceLevel,
+  modelOverride,
   selectedModel,
   connected,
   loading,
   error,
-  onSelect,
+  onSelectIntelligence,
+  onSelectModel,
   onRefresh,
 }: ModelSelectorProps) {
   const [open, setOpen] = useState(false);
+  const [initialFocus, setInitialFocus] =
+    useState<ModelMenuInitialFocus>("selected");
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
   useClickOutside(wrapperRef, open, () => setOpen(false));
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open]);
+  const label = intelligenceLabel(intelligenceLevel);
 
-  const label = selectedModel || (loading ? "Loading…" : "Select model");
+  const openMenu = (focus: ModelMenuInitialFocus) => {
+    setInitialFocus(focus);
+    onRefresh();
+    setOpen(true);
+  };
+
+  const closeMenuAndRestoreFocus = () => {
+    setOpen(false);
+    window.requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+
+  const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (open) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      openMenu("selected");
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      openMenu("last");
+    }
+  };
 
   return (
     <div className="model-selector" ref={wrapperRef}>
       <button
+        ref={triggerRef}
         type="button"
         className="model-selector-trigger"
-        aria-label={`Model: ${label}`}
+        aria-label={`Intelligence: ${label}`}
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
         title={selectedModel || undefined}
         onClick={() => {
-          setOpen((current) => {
-            if (!current) onRefresh();
-            return !current;
-          });
+          if (open) setOpen(false);
+          else openMenu("selected");
         }}
+        onKeyDown={handleTriggerKeyDown}
       >
         <span>{label}</span>
         <ChevronIcon
-          size={15}
+          size={12}
           strokeWidth={1.8}
           className={open ? "is-open" : ""}
         />
       </button>
       {open && (
         <ModelMenu
+          id={menuId}
+          initialFocus={initialFocus}
           models={models}
+          intelligenceLevel={intelligenceLevel}
+          modelOverride={modelOverride}
           selectedModel={selectedModel}
           connected={connected}
           loading={loading}
           error={error}
-          onSelect={(model) => {
-            onSelect(model);
-            setOpen(false);
+          onSelectIntelligence={(level) => {
+            onSelectIntelligence(level);
+            closeMenuAndRestoreFocus();
+          }}
+          onSelectModel={(model) => {
+            onSelectModel(model);
+            closeMenuAndRestoreFocus();
           }}
           onRefresh={onRefresh}
+          onRequestClose={closeMenuAndRestoreFocus}
         />
       )}
     </div>

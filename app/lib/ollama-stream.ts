@@ -10,9 +10,19 @@ export function isOllamaStreamFrame(value: unknown): value is OllamaStreamFrame 
     return typeof candidate.error === "string";
   }
   if (candidate.type === "done") {
-    return candidate.done === true && typeof candidate.model === "string";
+    return (
+      candidate.done === true &&
+      typeof candidate.model === "string" &&
+      isNonNegativeNumber(candidate.promptTokens) &&
+      isNonNegativeNumber(candidate.outputTokens) &&
+      isNonNegativeNumber(candidate.totalDuration)
+    );
   }
   return false;
+}
+
+function isNonNegativeNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
 export class NdjsonFrameDecoder {

@@ -4,12 +4,27 @@ export type MessageStatus = "complete" | "streaming" | "stopped" | "error";
 
 export type MessageFeedback = "up" | "down" | null;
 
+export type IntelligenceLevel =
+  | "instant"
+  | "medium"
+  | "high"
+  | "extra-high"
+  | "pro";
+
 export type TextAttachment = {
   id: string;
   name: string;
   mimeType: string;
   size: number;
   content: string;
+};
+
+export type MessageTokenUsage = {
+  promptTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+  totalDurationNs: number;
+  model: string;
 };
 
 export type ChatMessage = {
@@ -21,6 +36,8 @@ export type ChatMessage = {
   attachments?: TextAttachment[];
   feedback?: MessageFeedback;
   error?: string;
+  completedAt?: number;
+  usage?: MessageTokenUsage;
 };
 
 export type Conversation = {
@@ -92,7 +109,8 @@ export type OllamaStreamFrame =
   | StreamErrorFrame;
 
 export type CheapGPTPreferences = {
-  selectedModel: string;
+  intelligenceLevel: IntelligenceLevel;
+  modelOverride: string;
   sidebarCollapsed: boolean;
 };
 

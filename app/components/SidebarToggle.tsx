@@ -1,4 +1,8 @@
-import { PanelCloseIcon, PanelOpenIcon } from "../icons";
+import {
+  ChatGPTMarkIcon,
+  PanelCloseIcon,
+  PanelOpenIcon,
+} from "../icons";
 import { IconButton } from "./IconButton";
 
 type SidebarToggleProps = {
@@ -11,9 +15,18 @@ export function SidebarToggle({ collapsed, onClick }: SidebarToggleProps) {
   return (
     <IconButton label={label} onClick={onClick} compact>
       {collapsed ? (
-        <PanelOpenIcon size={20} strokeWidth={1.8} />
+        <span className="sidebar-open-icon-stack" aria-hidden="true">
+          <ChatGPTMarkIcon
+            className="sidebar-open-brand-icon"
+            size={24}
+          />
+          <PanelOpenIcon
+            className="sidebar-open-panel-icon"
+            size={20}
+          />
+        </span>
       ) : (
-        <PanelCloseIcon size={20} strokeWidth={1.8} />
+        <PanelCloseIcon size={20} />
       )}
     </IconButton>
   );

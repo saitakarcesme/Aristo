@@ -14,16 +14,35 @@ function isModel(value: unknown): value is OllamaModel {
   );
 }
 
+export function isAuthoritativeModelCatalog(value: unknown) {
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as Partial<ModelsResponse>;
+  return (
+    candidate.connected === true &&
+    Array.isArray(candidate.models) &&
+    Array.isArray(candidate.backends) &&
+    candidate.backends.length > 0 &&
+    candidate.backends.every(
+      (backend) =>
+        Boolean(backend) &&
+        typeof backend === "object" &&
+        backend.connected === true,
+    )
+  );
+}
+
 export function useOllamaModels() {
   const [models, setModels] = useState<OllamaModel[]>([]);
   const [connected, setConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [authoritative, setAuthoritative] = useState(false);
   const [revision, setRevision] = useState(0);
 
   const refresh = useCallback(() => {
     setLoading(true);
     setError("");
+    setAuthoritative(false);
     setRevision((value) => value + 1);
   }, []);
 
@@ -45,11 +64,13 @@ export function useOllamaModels() {
           : [];
         setModels(nextModels);
         setConnected(Boolean(data.connected));
+        setAuthoritative(isAuthoritativeModelCatalog(data));
       })
       .catch((reason: unknown) => {
         if (controller.signal.aborted) return;
         setModels([]);
         setConnected(false);
+        setAuthoritative(false);
         setError(
           reason instanceof Error
             ? reason.message
@@ -63,5 +84,5 @@ export function useOllamaModels() {
     return () => controller.abort();
   }, [revision]);
 
-  return { models, connected, loading, error, refresh };
+  return { models, connected, loading, error, authoritative, refresh };
 }

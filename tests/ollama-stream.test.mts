@@ -25,4 +25,25 @@ test("ignores malformed and unknown frames", () => {
   assert.deepEqual(decoder.push("not-json\n{}\n"), []);
   assert.equal(isOllamaStreamFrame({ type: "content", content: "ok" }), true);
   assert.equal(isOllamaStreamFrame({ type: "content", content: 1 }), false);
+  assert.equal(
+    isOllamaStreamFrame({
+      type: "done",
+      done: true,
+      model: "qwen",
+      promptTokens: -1,
+      outputTokens: 2,
+      totalDuration: 3,
+    }),
+    false,
+  );
+  assert.equal(
+    isOllamaStreamFrame({
+      type: "done",
+      done: true,
+      model: "qwen",
+      promptTokens: 1,
+      outputTokens: 2,
+    }),
+    false,
+  );
 });

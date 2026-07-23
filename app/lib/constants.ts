@@ -5,7 +5,8 @@ export const LEGACY_STORAGE_KEY = "\u0061risto.chat.v1";
 export const CHEAPGPT_STORAGE_VERSION = 1 as const;
 
 export const DEFAULT_PREFERENCES: CheapGPTPreferences = {
-  selectedModel: "",
+  intelligenceLevel: "instant",
+  modelOverride: "",
   sidebarCollapsed: false,
 };
 

@@ -11,12 +11,19 @@ import {
 import type {
   CheapGPTPreferences,
   Conversation,
+  IntelligenceLevel,
   PersistedCheapGPTState,
 } from "../lib/types";
+
+export type AppView = "chat" | "profile";
 
 function conversationIdFromPath(pathname: string) {
   const match = pathname.match(/^\/c\/([^/?#]+)/);
   return match ? decodeURIComponent(match[1]) : null;
+}
+
+function viewFromPath(pathname: string): AppView {
+  return pathname === "/profile" ? "profile" : "chat";
 }
 
 export function useLocalConversations() {
@@ -26,6 +33,7 @@ export function useLocalConversations() {
   );
   const [preferences, setPreferences] =
     useState<CheapGPTPreferences>(DEFAULT_PREFERENCES);
+  const [activeView, setActiveView] = useState<AppView>("chat");
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -37,13 +45,19 @@ export function useLocalConversations() {
       typeof window === "undefined"
         ? null
         : conversationIdFromPath(window.location.pathname);
+    const routeView =
+      typeof window === "undefined"
+        ? "chat"
+        : viewFromPath(window.location.pathname);
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
       setConversations(sortConversations(restored.conversations));
       setPreferences(restored.preferences);
+      setActiveView(routeView);
       setActiveConversationId(
-        routeId &&
+        routeView === "chat" &&
+          routeId &&
           restored.conversations.some(
             (conversation) => conversation.id === routeId,
           )
@@ -71,13 +85,17 @@ export function useLocalConversations() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handlePopState = () => {
+      const nextView = viewFromPath(window.location.pathname);
       const routeId = conversationIdFromPath(window.location.pathname);
-      setActiveConversationId(
-        routeId &&
-          conversations.some((conversation) => conversation.id === routeId)
-          ? routeId
-          : null,
-      );
+      setActiveView(nextView);
+      if (nextView === "chat") {
+        setActiveConversationId(
+          routeId &&
+            conversations.some((conversation) => conversation.id === routeId)
+            ? routeId
+            : null,
+        );
+      }
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -92,7 +110,15 @@ export function useLocalConversations() {
         window.history.pushState({}, "", nextPath);
       }
     }
+    setActiveView("chat");
     setActiveConversationId(conversationId);
+  }, []);
+
+  const openProfile = useCallback(() => {
+    if (typeof window !== "undefined" && window.location.pathname !== "/profile") {
+      window.history.pushState({}, "", "/profile");
+    }
+    setActiveView("profile");
   }, []);
 
   const addConversation = useCallback((conversation: Conversation) => {
@@ -133,20 +159,46 @@ export function useLocalConversations() {
     [activeConversationId, conversations],
   );
 
+  const newChat = useCallback(() => navigate(null), [navigate]);
+  const selectConversation = useCallback(
+    (conversationId: string) => navigate(conversationId),
+    [navigate],
+  );
+  const setIntelligenceLevel = useCallback(
+    (intelligenceLevel: IntelligenceLevel) =>
+      setPreferences((current) => ({
+        ...current,
+        intelligenceLevel,
+        modelOverride: "",
+      })),
+    [],
+  );
+  const setModelOverride = useCallback(
+    (modelOverride: string) =>
+      setPreferences((current) => ({ ...current, modelOverride })),
+    [],
+  );
+  const setSidebarCollapsed = useCallback(
+    (sidebarCollapsed: boolean) =>
+      setPreferences((current) => ({ ...current, sidebarCollapsed })),
+    [],
+  );
+
   return {
     conversations,
     activeConversation,
     activeConversationId,
+    activeView,
     preferences,
     hydrated,
     addConversation,
     updateConversation,
     deleteConversation,
-    newChat: () => navigate(null),
-    selectConversation: (conversationId: string) => navigate(conversationId),
-    setSelectedModel: (selectedModel: string) =>
-      setPreferences((current) => ({ ...current, selectedModel })),
-    setSidebarCollapsed: (sidebarCollapsed: boolean) =>
-      setPreferences((current) => ({ ...current, sidebarCollapsed })),
+    newChat,
+    selectConversation,
+    openProfile,
+    setIntelligenceLevel,
+    setModelOverride,
+    setSidebarCollapsed,
   };
 }

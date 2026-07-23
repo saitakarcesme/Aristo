@@ -51,8 +51,8 @@
   .sidebar.is-collapsed .new-chat-button {
     width: 100%;
     justify-content: flex-start;
-    gap: 11px;
-    padding: 0 11px;
+    gap: 6px;
+    padding: 0 10px;
   }
 
   .sidebar.is-collapsed .new-chat-button::after {
@@ -61,13 +61,14 @@
   }
 
   .sidebar.is-collapsed .profile-row {
+    width: calc(100% - 14px);
     justify-content: flex-start;
-    margin: 0 6px;
-    padding: 8px 10px;
+    margin: 0 6px 0 8px;
+    padding: 6px 6px 6px 8px;
   }
 
   .sidebar.is-collapsed .profile-row::after {
-    content: "Sait Akarçeşme · Local";
+    content: "Sait Akarçeşme · Pro";
     overflow: hidden;
     color: var(--text-primary);
     font-size: 14px;

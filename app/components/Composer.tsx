@@ -6,7 +6,11 @@ import { useAutoResize } from "../hooks/use-auto-resize";
 import { useSpeechInput } from "../hooks/use-speech-input";
 import { PaperclipIcon } from "../icons";
 import { ACCEPTED_TEXT_FILES, MAX_PROMPT_CHARACTERS } from "../lib/constants";
-import type { OllamaModel, TextAttachment } from "../lib/types";
+import type {
+  IntelligenceLevel,
+  OllamaModel,
+  TextAttachment,
+} from "../lib/types";
 import { AttachmentChip } from "./AttachmentChip";
 import { IconButton } from "./IconButton";
 import { ModelSelector } from "./ModelSelector";
@@ -17,6 +21,8 @@ type ComposerProps = {
   value: string;
   attachments: TextAttachment[];
   models: OllamaModel[];
+  intelligenceLevel: IntelligenceLevel;
+  modelOverride: string;
   selectedModel: string;
   connected: boolean;
   loadingModels: boolean;
@@ -27,6 +33,7 @@ type ComposerProps = {
   onStop: () => void;
   onFiles: (files: File[]) => void;
   onRemoveAttachment: (attachmentId: string) => void;
+  onSelectIntelligence: (level: IntelligenceLevel) => void;
   onSelectModel: (model: OllamaModel) => void;
   onRefreshModels: () => void;
   onVoiceUnavailable: () => void;
@@ -36,6 +43,8 @@ export function Composer({
   value,
   attachments,
   models,
+  intelligenceLevel,
+  modelOverride,
   selectedModel,
   connected,
   loadingModels,
@@ -46,6 +55,7 @@ export function Composer({
   onStop,
   onFiles,
   onRemoveAttachment,
+  onSelectIntelligence,
   onSelectModel,
   onRefreshModels,
   onVoiceUnavailable,
@@ -139,11 +149,14 @@ export function Composer({
           <div className="composer-trailing">
             <ModelSelector
               models={models}
+              intelligenceLevel={intelligenceLevel}
+              modelOverride={modelOverride}
               selectedModel={selectedModel}
               connected={connected}
               loading={loadingModels}
               error={modelError}
-              onSelect={onSelectModel}
+              onSelectIntelligence={onSelectIntelligence}
+              onSelectModel={onSelectModel}
               onRefresh={onRefreshModels}
             />
             <VoiceButton

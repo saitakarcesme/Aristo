@@ -19,7 +19,7 @@ export function NewChatButton({
       aria-label="New chat"
       title={collapsed ? "New chat" : undefined}
     >
-      <ComposeIcon size={19} strokeWidth={1.9} />
+      <ComposeIcon size={20} />
       {!collapsed && <span>New chat</span>}
     </button>
   );

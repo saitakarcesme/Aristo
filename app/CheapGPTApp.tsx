@@ -5,6 +5,7 @@ import { AppShell } from "./components/AppShell";
 import { ChatView } from "./components/ChatView";
 import { Header } from "./components/Header";
 import { MobileOverlay } from "./components/MobileOverlay";
+import { ProfileView } from "./components/ProfileView";
 import { Sidebar } from "./components/Sidebar";
 import { Toast } from "./components/Toast";
 import { useHotkeys } from "./hooks/use-hotkeys";
@@ -25,11 +26,13 @@ import {
   setMessageFeedback,
   updateMessage,
 } from "./lib/conversation";
+import { resolveIntelligenceModel } from "./lib/intelligence";
 import { NdjsonFrameDecoder } from "./lib/ollama-stream";
 import { ReasoningStreamFilter } from "./lib/reasoning-filter";
 import type {
   ChatMessage,
   Conversation,
+  IntelligenceLevel,
   MessageFeedback,
   OllamaModel,
   TextAttachment,
@@ -53,13 +56,16 @@ export default function CheapGPTApp() {
     conversations,
     activeConversation,
     activeConversationId,
+    activeView,
     preferences,
     addConversation,
     updateConversation: updateConversationState,
     deleteConversation,
     newChat,
+    openProfile,
     selectConversation,
-    setSelectedModel,
+    setIntelligenceLevel,
+    setModelOverride,
     setSidebarCollapsed,
   } = useLocalConversations();
   const {
@@ -67,6 +73,7 @@ export default function CheapGPTApp() {
     connected,
     loading: loadingModels,
     error: modelError,
+    authoritative: modelsAuthoritative,
     refresh: refreshModels,
   } = useOllamaModels();
   const [prompt, setPrompt] = useState("");
@@ -85,17 +92,34 @@ export default function CheapGPTApp() {
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
 
   const selectedModel = useMemo(
-    () =>
-      models.find((model) => model.name === preferences.selectedModel) ?? null,
-    [models, preferences.selectedModel],
+    () => {
+      const override = models.find(
+        (model) => model.name === preferences.modelOverride,
+      );
+      return (
+        override ??
+        resolveIntelligenceModel(models, preferences.intelligenceLevel)
+      );
+    },
+    [models, preferences.intelligenceLevel, preferences.modelOverride],
   );
 
   useEffect(() => {
-    if (!models.length) return;
-    if (!models.some((model) => model.name === preferences.selectedModel)) {
-      setSelectedModel(models[0].name);
+    if (
+      !loadingModels &&
+      modelsAuthoritative &&
+      preferences.modelOverride &&
+      !models.some((model) => model.name === preferences.modelOverride)
+    ) {
+      setModelOverride("");
     }
-  }, [models, preferences.selectedModel, setSelectedModel]);
+  }, [
+    loadingModels,
+    models,
+    modelsAuthoritative,
+    preferences.modelOverride,
+    setModelOverride,
+  ]);
 
   useEffect(
     () => () => {
@@ -238,6 +262,14 @@ export default function CheapGPTApp() {
                 ...message,
                 content: message.content + tail,
                 status: "complete",
+                completedAt: Date.now(),
+                usage: {
+                  promptTokens: frame.promptTokens,
+                  outputTokens: frame.outputTokens,
+                  totalTokens: frame.promptTokens + frame.outputTokens,
+                  totalDurationNs: frame.totalDuration,
+                  model: frame.model,
+                },
               }));
               completed = true;
             }
@@ -382,7 +414,7 @@ export default function CheapGPTApp() {
 
   const chooseModel = useCallback(
     (model: OllamaModel) => {
-      setSelectedModel(model.name);
+      setModelOverride(model.name);
       if (activeConversationId) {
         updateConversationState(activeConversationId, (conversation) => ({
           ...conversation,
@@ -391,7 +423,27 @@ export default function CheapGPTApp() {
         }));
       }
     },
-    [activeConversationId, setSelectedModel, updateConversationState],
+    [activeConversationId, setModelOverride, updateConversationState],
+  );
+
+  const chooseIntelligence = useCallback(
+    (level: IntelligenceLevel) => {
+      setIntelligenceLevel(level);
+      const nextModel = resolveIntelligenceModel(models, level);
+      if (activeConversationId && nextModel) {
+        updateConversationState(activeConversationId, (conversation) => ({
+          ...conversation,
+          model: nextModel.name,
+          updatedAt: Date.now(),
+        }));
+      }
+    },
+    [
+      activeConversationId,
+      models,
+      setIntelligenceLevel,
+      updateConversationState,
+    ],
   );
 
   const setFeedback = useCallback(
@@ -425,44 +477,54 @@ export default function CheapGPTApp() {
             onSelect={selectConversationSafely}
             onUpdateConversation={updateConversationState}
             onDeleteConversation={deleteConversation}
+            profileActive={activeView === "profile"}
+            onOpenProfile={openProfile}
+            onUnavailableSurface={(surface) =>
+              showToast(`${surface} is available as a local preview.`)
+            }
           />
         }
         header={
           <Header
-            sidebarCollapsed={preferences.sidebarCollapsed}
             mobileMenuButtonRef={mobileMenuButtonRef}
-            onToggleSidebar={toggleSidebar}
             onOpenMobile={() => setMobileSidebarOpen(true)}
           />
         }
       >
-        <ChatView
-          conversation={activeConversation}
-          prompt={prompt}
-          attachments={attachments}
-          models={models}
-          selectedModel={selectedModel?.name ?? preferences.selectedModel}
-          connected={connected}
-          loadingModels={loadingModels}
-          modelError={modelError}
-          generating={generating}
-          onPromptChange={setPrompt}
-          onSubmit={submitPrompt}
-          onStop={haltGeneration}
-          onFiles={addFiles}
-          onRemoveAttachment={(attachmentId) =>
-            setAttachments((current) =>
-              current.filter((attachment) => attachment.id !== attachmentId),
-            )
-          }
-          onSelectModel={chooseModel}
-          onRefreshModels={refreshModels}
-          onVoiceUnavailable={() =>
-            showToast("Voice input is not supported in this browser.")
-          }
-          onFeedback={setFeedback}
-          onRegenerate={regenerate}
-        />
+        {activeView === "profile" ? (
+          <ProfileView conversations={conversations} />
+        ) : (
+          <ChatView
+            conversation={activeConversation}
+            prompt={prompt}
+            attachments={attachments}
+            models={models}
+            intelligenceLevel={preferences.intelligenceLevel}
+            modelOverride={preferences.modelOverride}
+            selectedModel={selectedModel?.name ?? ""}
+            connected={connected}
+            loadingModels={loadingModels}
+            modelError={modelError}
+            generating={generating}
+            onPromptChange={setPrompt}
+            onSubmit={submitPrompt}
+            onStop={haltGeneration}
+            onFiles={addFiles}
+            onRemoveAttachment={(attachmentId) =>
+              setAttachments((current) =>
+                current.filter((attachment) => attachment.id !== attachmentId),
+              )
+            }
+            onSelectIntelligence={chooseIntelligence}
+            onSelectModel={chooseModel}
+            onRefreshModels={refreshModels}
+            onVoiceUnavailable={() =>
+              showToast("Voice input is not supported in this browser.")
+            }
+            onFeedback={setFeedback}
+            onRegenerate={regenerate}
+          />
+        )}
       </AppShell>
       <MobileOverlay
         open={mobileSidebarOpen}
