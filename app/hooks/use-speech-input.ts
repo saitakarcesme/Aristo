@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 type SpeechRecognitionResultLike = {
   isFinal: boolean;
@@ -34,14 +40,18 @@ function speechConstructor() {
   return candidate.SpeechRecognition ?? candidate.webkitSpeechRecognition ?? null;
 }
 
+function subscribeToSpeechSupport() {
+  return () => {};
+}
+
 export function useSpeechInput(onTranscript: (text: string) => void) {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const [listening, setListening] = useState(false);
-  const [supported, setSupported] = useState(false);
-
-  useEffect(() => {
-    setSupported(Boolean(speechConstructor()));
-  }, []);
+  const supported = useSyncExternalStore(
+    subscribeToSpeechSupport,
+    () => Boolean(speechConstructor()),
+    () => false,
+  );
 
   const stop = useCallback(() => {
     recognitionRef.current?.stop();
