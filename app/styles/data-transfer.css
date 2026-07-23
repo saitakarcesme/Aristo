@@ -1,0 +1,407 @@
+.data-transfer-backdrop {
+  position: fixed;
+  z-index: 600;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+.data-transfer-dialog {
+  display: flex;
+  width: min(620px, 100%);
+  max-height: min(760px, calc(100svh - 40px));
+  flex-direction: column;
+  overflow: hidden auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  outline: none;
+  background: #212121;
+  color: var(--text-primary);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+}
+
+.data-transfer-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 24px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-transfer-dialog h2,
+.data-transfer-dialog h3,
+.data-transfer-dialog p {
+  margin: 0;
+}
+
+.data-transfer-dialog h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.data-transfer-dialog h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.data-transfer-dialog__header p,
+.data-transfer-section > p,
+.data-transfer-section--export p {
+  margin-top: 4px;
+  color: #a5a5a5;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.data-transfer-dialog__close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  place-items: center;
+  border-radius: 8px;
+  color: #c7c7c7;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.data-transfer-dialog__close:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+
+.data-transfer-section {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-transfer-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.data-transfer-file-button,
+.data-transfer-primary-button,
+.data-transfer-secondary-button,
+.data-transfer-done-button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    opacity 150ms ease;
+}
+
+.data-transfer-file-button {
+  margin-top: 15px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.data-transfer-file-button:hover:not(:disabled),
+.data-transfer-secondary-button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.data-transfer-file-name {
+  display: inline-block;
+  max-width: calc(100% - 120px);
+  margin-left: 10px;
+  overflow: hidden;
+  color: #b4b4b4;
+  font-size: 13px;
+  line-height: 36px;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.data-transfer-mode {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.data-transfer-mode legend {
+  margin-bottom: 7px;
+  color: #b4b4b4;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-transfer-mode label {
+  display: flex;
+  min-height: 50px;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.data-transfer-mode label:has(input:checked) {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.data-transfer-mode input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: #fff;
+}
+
+.data-transfer-mode span {
+  display: flex;
+  color: #a5a5a5;
+  font-size: 12px;
+  line-height: 17px;
+  flex-direction: column;
+}
+
+.data-transfer-mode strong {
+  color: #ececec;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.data-transfer-preview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 16px 0 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.data-transfer-preview div {
+  min-width: 0;
+  padding: 9px 10px;
+}
+
+.data-transfer-preview div + div {
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.data-transfer-preview dt {
+  overflow: hidden;
+  color: #8f8f8f;
+  font-size: 11px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-transfer-preview dd {
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: #ececec;
+  font-size: 13px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-transfer-workspace-preview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 8px 0 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.data-transfer-workspace-preview div {
+  min-width: 0;
+  padding: 8px 10px;
+  background: #212121;
+}
+
+.data-transfer-workspace-preview dt {
+  overflow: hidden;
+  color: #8f8f8f;
+  font-size: 11px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-transfer-workspace-preview dd {
+  margin: 1px 0 0;
+  color: #ececec;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.data-transfer-warnings {
+  display: grid;
+  gap: 5px;
+  margin: 12px 0 0;
+  padding: 0 0 0 18px;
+  color: #b4b4b4;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-transfer-error {
+  margin-top: 14px !important;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 109, 109, 0.3);
+  border-radius: 9px;
+  background: rgba(150, 34, 34, 0.18);
+  color: #ffb0b0;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-transfer-primary-button {
+  margin-top: 16px;
+  background: #fff;
+  color: #000;
+}
+
+.data-transfer-primary-button:hover:not(:disabled) {
+  background: #e7e7e7;
+}
+
+.data-transfer-confirm {
+  margin-top: 16px;
+  padding: 11px;
+  border: 1px solid rgba(255, 190, 85, 0.26);
+  border-radius: 10px;
+  background: rgba(129, 78, 10, 0.15);
+}
+
+.data-transfer-confirm > p {
+  color: #ded0b7;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-transfer-confirm__warning-title {
+  display: block;
+  margin-top: 10px;
+  color: #f3d8a7;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-transfer-confirm__warnings {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #ded0b7;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-transfer-confirm__acknowledgement {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  color: #f2e4c9;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.data-transfer-confirm__acknowledgement input {
+  margin-top: 2px;
+}
+
+.data-transfer-confirm > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.data-transfer-confirm .data-transfer-primary-button {
+  margin-top: 0;
+}
+
+.data-transfer-confirm .data-transfer-secondary-button {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.data-transfer-file-button:disabled,
+.data-transfer-primary-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.data-transfer-section--export {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.data-transfer-secondary-button {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.data-transfer-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 14px 24px;
+}
+
+.data-transfer-done-button {
+  background: transparent;
+  color: #d7d7d7;
+}
+
+.data-transfer-done-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 620px) {
+  .data-transfer-backdrop {
+    padding: 8px;
+  }
+
+  .data-transfer-dialog {
+    max-height: calc(100svh - 16px);
+    border-radius: 14px;
+  }
+
+  .data-transfer-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .data-transfer-preview div:nth-child(3) {
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .data-transfer-preview div:nth-child(4) {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .data-transfer-workspace-preview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

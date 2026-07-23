@@ -3,8 +3,6 @@ import {
   CHEAPGPT_STORAGE_VERSION,
   DEFAULT_PREFERENCES,
   LEGACY_STORAGE_KEY,
-  MAX_CONVERSATIONS,
-  MAX_MESSAGES_PER_CONVERSATION,
 } from "./constants.ts";
 import type {
   CheapGPTPreferences,
@@ -103,10 +101,8 @@ function cleanConversations(value: unknown) {
       ...conversation,
       messages: conversation.messages
         .filter(isMessage)
-        .map(cleanMessage)
-        .slice(-MAX_MESSAGES_PER_CONVERSATION),
-    }))
-    .slice(0, MAX_CONVERSATIONS);
+        .map(cleanMessage),
+    }));
 }
 
 function cleanPreferences(value: unknown): CheapGPTPreferences {

@@ -46,7 +46,7 @@ export function ConfirmDialog({
       >
         <h2 id="delete-dialog-title">Delete chat?</h2>
         <p id="delete-dialog-description">
-          This will remove “{conversation.title}” from this device.
+          This will remove &ldquo;{conversation.title}&rdquo; from this device.
         </p>
         <div className="dialog-actions">
           <button

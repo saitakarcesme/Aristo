@@ -6,7 +6,13 @@
   display: flex;
   justify-content: center;
   padding: 0 20px;
-  text-align: center;
+}
+
+.empty-state-inner {
+  display: flex;
+  width: min(var(--thread-width), calc(100% - 32px));
+  flex-direction: column;
+  align-items: center;
 }
 
 .empty-state h1 {
@@ -19,6 +25,49 @@
   align-items: center;
   letter-spacing: normal;
   line-height: 28px;
+  text-align: center;
+}
+
+.starter-actions {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 105px;
+}
+
+.starter-actions button {
+  display: flex;
+  width: 230px;
+  height: 42px;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+  border-radius: 10px;
+  color: #e8e8e8;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: left;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.starter-actions button svg {
+  flex: 0 0 auto;
+  color: #b4b4b4;
+}
+
+.starter-actions button:hover,
+.starter-actions button:focus-visible {
+  background: var(--surface-hover);
+  color: var(--text-primary);
+}
+
+.starter-actions button:hover svg,
+.starter-actions button:focus-visible svg {
+  color: var(--text-primary);
 }
 
 .composer-dock {

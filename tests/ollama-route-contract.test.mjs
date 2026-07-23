@@ -10,5 +10,9 @@ test("the same-origin route discovers every model and streams visible content", 
   assert.match(source, /think:\s*false/);
   assert.match(source, /ReasoningStreamFilter/);
   assert.match(source, /models\.sort/);
+  assert.match(source, /sec-fetch-site/);
+  assert.match(source, /request\.headers\.get\("origin"\)/);
+  assert.match(source, /request\.headers\.get\("host"\)/);
+  assert.match(source, /contentType !== "application\/json"/);
   assert.doesNotMatch(source, /models\.slice\(/);
 });

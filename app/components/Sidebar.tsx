@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  useEffect,
-  useMemo,
   useRef,
   useState,
   type RefObject,
@@ -20,12 +18,15 @@ import {
 } from "../icons";
 import { renameConversation as renameConversationValue } from "../lib/conversation";
 import type { Conversation } from "../lib/types";
+import type { AppView } from "../hooks/use-local-conversations";
 import { Brand } from "./Brand";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ConversationHistory } from "./ConversationHistory";
 import { NewChatButton } from "./NewChatButton";
+import { MoreMenu } from "./MoreMenu";
 import { ProfileRow } from "./ProfileRow";
 import { RenameDialog } from "./RenameDialog";
+import { SearchDialog } from "./SearchDialog";
 import { SidebarToggle } from "./SidebarToggle";
 
 type SidebarProps = {
@@ -35,12 +36,11 @@ type SidebarProps = {
   connected: boolean;
   conversations: Conversation[];
   activeConversationId: string | null;
-  profileActive?: boolean;
+  activeView: AppView;
   onToggleCollapsed: () => void;
   onCloseMobile: () => void;
   onNewChat: () => void;
-  onOpenProfile?: () => void;
-  onUnavailableSurface?: (surface: string) => void;
+  onNavigate: (view: AppView) => void;
   onSelect: (conversationId: string) => void;
   onUpdateConversation: (
     conversationId: string,
@@ -56,12 +56,11 @@ export function Sidebar({
   connected,
   conversations,
   activeConversationId,
-  profileActive = false,
+  activeView,
   onToggleCollapsed,
   onCloseMobile,
   onNewChat,
-  onOpenProfile,
-  onUnavailableSurface,
+  onNavigate,
   onSelect,
   onUpdateConversation,
   onDeleteConversation,
@@ -69,51 +68,43 @@ export function Sidebar({
   const [renameTarget, setRenameTarget] = useState<Conversation | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Conversation | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [moreOpen, setMoreOpen] = useState(false);
   const dialogTriggerRef = useRef<HTMLButtonElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const filteredConversations = useMemo(() => {
-    const query = searchQuery.trim().toLocaleLowerCase();
-    if (!query) return conversations;
-    return conversations.filter((conversation) =>
-      conversation.title.toLocaleLowerCase().includes(query),
-    );
-  }, [conversations, searchQuery]);
-
-  useEffect(() => {
-    if (searchOpen && !collapsed) searchInputRef.current?.focus();
-  }, [collapsed, searchOpen]);
+  const moreTriggerRef = useRef<HTMLButtonElement>(null);
 
   const selectAndClose = (conversationId: string) => {
     setSearchOpen(false);
-    setSearchQuery("");
     onSelect(conversationId);
     onCloseMobile();
   };
 
   const startNewChat = () => {
     setSearchOpen(false);
-    setSearchQuery("");
     onNewChat();
     onCloseMobile();
   };
 
   const openSearch = () => {
+    setMoreOpen(false);
     setSearchOpen(true);
-    if (collapsed) onToggleCollapsed();
   };
 
   const openRecents = () => {
     setSearchOpen(false);
-    setSearchQuery("");
     if (collapsed) onToggleCollapsed();
   };
 
   const openProfile = () => {
     setSearchOpen(false);
-    setSearchQuery("");
-    onOpenProfile?.();
+    setMoreOpen(false);
+    onNavigate("profile");
+    onCloseMobile();
+  };
+
+  const navigateTo = (view: AppView) => {
+    setSearchOpen(false);
+    setMoreOpen(false);
+    onNavigate(view);
     onCloseMobile();
   };
 
@@ -147,6 +138,8 @@ export function Sidebar({
               className={`sidebar-header-button${searchOpen ? " is-active" : ""}`}
               aria-label="Search chats"
               title="Search chats"
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
               onClick={openSearch}
             >
               <SidebarSearchHeaderIcon size={20} />
@@ -170,14 +163,18 @@ export function Sidebar({
           <div className="collapsed-navigation">
             <NewChatButton
               collapsed
-              active={activeConversationId === null && !profileActive}
+              active={activeConversationId === null && activeView === "chat"}
               onClick={startNewChat}
             />
             <button
               type="button"
-              className="collapsed-navigation-button"
+              className={`collapsed-navigation-button${
+                searchOpen ? " is-active" : ""
+              }`}
               aria-label="Search chats"
               title="Search chats"
+              aria-haspopup="dialog"
+              aria-expanded={searchOpen}
               onClick={openSearch}
             >
               <SidebarSearchIcon size={20} />
@@ -193,78 +190,73 @@ export function Sidebar({
             </button>
           </div>
 
-          {searchOpen && (
-            <div className="sidebar-search">
-              <SidebarSearchIcon size={17} />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={searchQuery}
-                placeholder="Search chats"
-                aria-label="Search chats"
-                onChange={(event) => setSearchQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    setSearchQuery("");
-                    setSearchOpen(false);
-                  }
-                }}
-              />
-              <button
-                type="button"
-                aria-label="Close search"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSearchOpen(false);
-                }}
-              >
-                <CloseIcon size={17} strokeWidth={1.8} />
-              </button>
-            </div>
-          )}
-
           <div className="expanded-navigation">
             <NewChatButton
               collapsed={collapsed}
-              active={activeConversationId === null && !profileActive}
+              active={activeConversationId === null && activeView === "chat"}
               onClick={startNewChat}
             />
             <button
               type="button"
-              className="sidebar-navigation-button"
-              onClick={() => onUnavailableSurface?.("Library")}
+              className={`sidebar-navigation-button${
+                activeView === "library" ? " is-active" : ""
+              }`}
+              aria-current={activeView === "library" ? "page" : undefined}
+              onClick={() => navigateTo("library")}
             >
               <SidebarLibraryIcon size={20} />
               <span>Library</span>
             </button>
             <button
               type="button"
-              className="sidebar-navigation-button"
-              onClick={() => onUnavailableSurface?.("Projects")}
+              className={`sidebar-navigation-button${
+                activeView === "projects" ? " is-active" : ""
+              }`}
+              aria-current={activeView === "projects" ? "page" : undefined}
+              onClick={() => navigateTo("projects")}
             >
               <SidebarProjectsIcon size={20} />
               <span>Projects</span>
             </button>
             <button
               type="button"
-              className="sidebar-navigation-button"
-              onClick={() => onUnavailableSurface?.("Scheduled")}
+              className={`sidebar-navigation-button${
+                activeView === "scheduled" ? " is-active" : ""
+              }`}
+              aria-current={activeView === "scheduled" ? "page" : undefined}
+              onClick={() => navigateTo("scheduled")}
             >
               <SidebarScheduledIcon size={20} />
               <span>Scheduled</span>
             </button>
             <button
               type="button"
-              className="sidebar-navigation-button"
-              onClick={() => onUnavailableSurface?.("Plugins")}
+              className={`sidebar-navigation-button${
+                activeView === "plugins" ? " is-active" : ""
+              }`}
+              aria-current={activeView === "plugins" ? "page" : undefined}
+              onClick={() => navigateTo("plugins")}
             >
               <SidebarPluginsIcon size={20} />
               <span>Plugins</span>
             </button>
             <button
+              ref={moreTriggerRef}
               type="button"
-              className="sidebar-navigation-button"
-              onClick={() => onUnavailableSurface?.("More")}
+              className={`sidebar-navigation-button${
+                moreOpen ||
+                activeView === "images" ||
+                activeView === "gpts" ||
+                activeView === "sites"
+                  ? " is-active"
+                  : ""
+              }`}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              onClick={() => {
+                setSearchOpen(false);
+                setMoreOpen((current) => !current);
+              }}
             >
               <SidebarMoreIcon size={20} />
               <span>More</span>
@@ -272,14 +264,9 @@ export function Sidebar({
           </div>
 
           <ConversationHistory
-            conversations={filteredConversations}
+            conversations={conversations}
             activeConversationId={activeConversationId}
             onSelect={selectAndClose}
-            emptyLabel={
-              searchQuery.trim() && conversations.length
-                ? "No matching chats"
-                : undefined
-            }
             onRename={(conversation) => {
               rememberDialogTrigger();
               setRenameTarget(conversation);
@@ -289,16 +276,32 @@ export function Sidebar({
               setDeleteTarget(conversation);
             }}
           />
+          <MoreMenu
+            open={moreOpen}
+            triggerRef={moreTriggerRef}
+            onClose={() => setMoreOpen(false)}
+            onImages={() => navigateTo("images")}
+            onGpts={() => navigateTo("gpts")}
+            onSites={() => navigateTo("sites")}
+          />
         </nav>
 
         <ProfileRow
           collapsed={collapsed}
           connected={connected}
-          active={profileActive}
+          active={activeView === "profile"}
           onOpenProfile={openProfile}
         />
       </aside>
 
+      {searchOpen && (
+        <SearchDialog
+          open
+          conversations={conversations}
+          onClose={() => setSearchOpen(false)}
+          onSelect={selectAndClose}
+        />
+      )}
       <RenameDialog
         conversation={renameTarget}
         restoreFocusRef={dialogTriggerRef}

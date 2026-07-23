@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import type {
   Conversation,
   IntelligenceLevel,
@@ -32,6 +35,7 @@ type ChatViewProps = {
   onVoiceUnavailable: () => void;
   onFeedback: (messageId: string, feedback: MessageFeedback) => void;
   onRegenerate: () => void;
+  onNotice: (message: string) => void;
 };
 
 export function ChatView({
@@ -57,7 +61,14 @@ export function ChatView({
   onVoiceUnavailable,
   onFeedback,
   onRegenerate,
+  onNotice,
 }: ChatViewProps) {
+  const [composerFocusRequest, setComposerFocusRequest] = useState(0);
+  const selectStarter = (starterPrompt: string) => {
+    onPromptChange(starterPrompt);
+    setComposerFocusRequest((current) => current + 1);
+  };
+
   return (
     <main id="main" className={`chat-main${conversation ? " has-chat" : " is-empty"}`}>
       {conversation ? (
@@ -65,9 +76,10 @@ export function ChatView({
           conversation={conversation}
           onFeedback={onFeedback}
           onRegenerate={onRegenerate}
+          onNotice={onNotice}
         />
       ) : (
-        <EmptyState />
+        <EmptyState onStarterSelect={selectStarter} />
       )}
 
       <div className={`composer-dock${conversation ? "" : " is-home"}`}>
@@ -82,6 +94,7 @@ export function ChatView({
           loadingModels={loadingModels}
           modelError={modelError}
           generating={generating}
+          focusRequest={composerFocusRequest}
           onChange={onPromptChange}
           onSubmit={onSubmit}
           onStop={onStop}

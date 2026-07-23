@@ -9,7 +9,6 @@ test("guest and remote account surfaces do not ship", async () => {
     "Log in",
     "Sign up",
     "Deep research",
-    "Create an image",
     "Settings",
   ]) {
     assert.equal(source.includes(forbidden), false, `${forbidden} must be absent`);

@@ -28,6 +28,7 @@ type OllamaModelPayload = {
 type ChatRequest = {
   model?: string;
   backendId?: string;
+  context?: string;
   messages?: Array<{
     role?: string;
     content?: string;
@@ -50,6 +51,84 @@ type OllamaChatFrame = {
 
 function backendById(id: string) {
   return OLLAMA_BACKENDS.find((backend) => backend.id === id);
+}
+
+function isLoopbackHostname(hostname: string) {
+  const normalized = hostname.toLocaleLowerCase("en-US");
+  return (
+    normalized === "localhost" ||
+    normalized === "127.0.0.1" ||
+    normalized === "[::1]" ||
+    normalized === "::1"
+  );
+}
+
+function securityError(error: string, status: 403 | 415) {
+  return Response.json(
+    { error },
+    {
+      status,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    },
+  );
+}
+
+function validateLocalRequest(request: Request) {
+  let requestUrl: URL;
+  try {
+    requestUrl = new URL(request.url);
+  } catch {
+    return securityError("Only local CheapGPT requests are allowed.", 403);
+  }
+  if (
+    (requestUrl.protocol !== "http:" && requestUrl.protocol !== "https:") ||
+    !isLoopbackHostname(requestUrl.hostname)
+  ) {
+    return securityError("Only local CheapGPT requests are allowed.", 403);
+  }
+
+  const host = request.headers.get("host")?.trim();
+  if (host) {
+    try {
+      const hostUrl = new URL(`${requestUrl.protocol}//${host}`);
+      if (
+        !isLoopbackHostname(hostUrl.hostname) ||
+        hostUrl.host !== requestUrl.host
+      ) {
+        return securityError("Request host did not match CheapGPT.", 403);
+      }
+    } catch {
+      return securityError("Request host did not match CheapGPT.", 403);
+    }
+  }
+
+  const fetchSite = request.headers
+    .get("sec-fetch-site")
+    ?.trim()
+    .toLocaleLowerCase("en-US");
+  if (
+    fetchSite &&
+    fetchSite !== "same-origin" &&
+    fetchSite !== "none"
+  ) {
+    return securityError("Cross-site Ollama requests are not allowed.", 403);
+  }
+
+  const origin = request.headers.get("origin")?.trim();
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== requestUrl.origin) {
+        return securityError("Request origin did not match CheapGPT.", 403);
+      }
+    } catch {
+      return securityError("Request origin did not match CheapGPT.", 403);
+    }
+  }
+
+  return null;
 }
 
 function abortSignal(signal: AbortSignal, timeoutMs: number) {
@@ -87,6 +166,9 @@ async function loadBackendModels(backend: Backend, signal: AbortSignal) {
 }
 
 export async function GET(request: Request) {
+  const rejected = validateLocalRequest(request);
+  if (rejected) return rejected;
+
   const results = await Promise.allSettled(
     OLLAMA_BACKENDS.map((backend) =>
       loadBackendModels(backend, request.signal),
@@ -173,6 +255,18 @@ function encodedFrame(value: unknown) {
 }
 
 export async function POST(request: Request) {
+  const rejected = validateLocalRequest(request);
+  if (rejected) return rejected;
+
+  const contentType = request.headers
+    .get("content-type")
+    ?.split(";", 1)[0]
+    ?.trim()
+    .toLocaleLowerCase("en-US");
+  if (contentType !== "application/json") {
+    return securityError("Content-Type must be application/json.", 415);
+  }
+
   let body: ChatRequest;
   try {
     body = (await request.json()) as ChatRequest;
@@ -183,6 +277,8 @@ export async function POST(request: Request) {
   const model = body.model?.trim() ?? "";
   const backend = backendById(body.backendId?.trim() ?? "");
   const messages = safeMessages(body.messages);
+  const context =
+    typeof body.context === "string" ? body.context.trim().slice(0, 500_000) : "";
   if (!model || !backend || !messages.length) {
     return Response.json(
       { error: "A valid local model and at least one message are required." },
@@ -206,6 +302,7 @@ export async function POST(request: Request) {
             content:
               "You are CheapGPT, a capable local assistant. Answer directly and clearly. Never reveal hidden chain-of-thought, private reasoning, scratch work, or internal analysis.",
           },
+          ...(context ? [{ role: "system", content: context }] : []),
           ...messages,
         ],
         options: {

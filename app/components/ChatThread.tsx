@@ -8,12 +8,14 @@ type ChatThreadProps = {
   conversation: Conversation;
   onFeedback: (messageId: string, feedback: MessageFeedback) => void;
   onRegenerate: () => void;
+  onNotice: (message: string) => void;
 };
 
 export function ChatThread({
   conversation,
   onFeedback,
   onRegenerate,
+  onNotice,
 }: ChatThreadProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastMessage = conversation.messages.at(-1);
@@ -35,6 +37,7 @@ export function ChatThread({
             isLast={index === conversation.messages.length - 1}
             onFeedback={onFeedback}
             onRegenerate={onRegenerate}
+            onNotice={onNotice}
           />
         ))}
       </div>

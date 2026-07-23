@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
 import { useAutoResize } from "../hooks/use-auto-resize";
 import { useSpeechInput } from "../hooks/use-speech-input";
@@ -28,6 +28,7 @@ type ComposerProps = {
   loadingModels: boolean;
   modelError: string;
   generating: boolean;
+  focusRequest?: number;
   onChange: (value: string) => void;
   onSubmit: () => void;
   onStop: () => void;
@@ -50,6 +51,7 @@ export function Composer({
   loadingModels,
   modelError,
   generating,
+  focusRequest = 0,
   onChange,
   onSubmit,
   onStop,
@@ -62,6 +64,7 @@ export function Composer({
 }: ComposerProps) {
   const textareaRef = useAutoResize<HTMLTextAreaElement>(value);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRequestRef = useRef(focusRequest);
   const { supported, listening, start, stop } = useSpeechInput((transcript) => {
     onChange(`${value}${value.trim() ? " " : ""}${transcript}`);
   });
@@ -69,6 +72,15 @@ export function Composer({
     Boolean(value.trim() || attachments.length) &&
     Boolean(selectedModel) &&
     !generating;
+
+  useEffect(() => {
+    if (focusRequest === previousFocusRequestRef.current) return;
+    previousFocusRequestRef.current = focusRequest;
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+  }, [focusRequest, textareaRef]);
 
   const toggleVoice = () => {
     if (!supported) {

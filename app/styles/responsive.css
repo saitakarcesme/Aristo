@@ -118,6 +118,10 @@
     transform: translateX(-50%);
   }
 
+  .desktop-chat-actions {
+    display: none;
+  }
+
   .collapsed-sidebar-toggle {
     display: none;
   }
@@ -139,6 +143,19 @@
   .empty-state h1 {
     font-size: 22px;
     line-height: 29px;
+  }
+
+  .empty-state-inner {
+    width: 100%;
+  }
+
+  .starter-actions {
+    align-items: center;
+    margin-top: 92px;
+  }
+
+  .starter-actions button {
+    width: min(230px, 100%);
   }
 
   .composer-dock,

@@ -12,6 +12,7 @@ type MessageTurnProps = {
   isLast: boolean;
   onFeedback: (messageId: string, feedback: MessageFeedback) => void;
   onRegenerate: () => void;
+  onNotice: (message: string) => void;
 };
 
 export function MessageTurn({
@@ -20,9 +21,13 @@ export function MessageTurn({
   isLast,
   onFeedback,
   onRegenerate,
+  onNotice,
 }: MessageTurnProps) {
   return (
-    <article className={`message-turn ${message.role}-message`}>
+    <article
+      id={`message-${message.id}`}
+      className={`message-turn ${message.role}-message`}
+    >
       <h2 className="sr-only">
         {message.role === "user" ? "You said:" : "CheapGPT said:"}
       </h2>
@@ -31,9 +36,11 @@ export function MessageTurn({
       ) : (
         <AssistantMessage
           message={message}
+          conversation={conversation}
           canRegenerate={isLast && conversation.messages.some((item) => item.role === "user")}
           onFeedback={(feedback) => onFeedback(message.id, feedback)}
           onRegenerate={onRegenerate}
+          onNotice={onNotice}
         />
       )}
     </article>

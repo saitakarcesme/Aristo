@@ -1,21 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHEAPGPT_STORAGE_VERSION, DEFAULT_PREFERENCES } from "../lib/constants";
-import { sortConversations, upsertConversation } from "../lib/conversation";
 import {
-  emptyPersistedState,
-  loadPersistedState,
-  savePersistedState,
-} from "../lib/storage";
+  loadConversationState,
+  saveConversationState,
+} from "../lib/conversation-storage";
+import { sortConversations, upsertConversation } from "../lib/conversation";
+import { recoverInterruptedDataImport } from "../lib/import-journal";
 import type {
   CheapGPTPreferences,
   Conversation,
   IntelligenceLevel,
   PersistedCheapGPTState,
 } from "../lib/types";
+import type { AppSection } from "../lib/workspace-types";
 
-export type AppView = "chat" | "profile";
+export type AppView = Exclude<AppSection, "more">;
 
 function conversationIdFromPath(pathname: string) {
   const match = pathname.match(/^\/c\/([^/?#]+)/);
@@ -23,7 +24,30 @@ function conversationIdFromPath(pathname: string) {
 }
 
 function viewFromPath(pathname: string): AppView {
-  return pathname === "/profile" ? "profile" : "chat";
+  if (pathname === "/profile") return "profile";
+  if (pathname === "/library") return "library";
+  if (pathname === "/images") return "images";
+  if (pathname === "/projects" || pathname.startsWith("/projects/")) {
+    return "projects";
+  }
+  if (pathname === "/sites") return "sites";
+  if (pathname === "/scheduled") return "scheduled";
+  if (pathname === "/plugins") return "plugins";
+  if (pathname === "/gpts") return "gpts";
+  return "chat";
+}
+
+function projectIdFromPath(pathname: string) {
+  const match = pathname.match(/^\/projects\/([^/?#]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function pathForView(view: AppView, projectId?: string | null) {
+  if (view === "chat") return "/";
+  if (view === "projects" && projectId) {
+    return `/projects/${encodeURIComponent(projectId)}`;
+  }
+  return `/${view}`;
 }
 
 export function useLocalConversations() {
@@ -34,13 +58,17 @@ export function useLocalConversations() {
   const [preferences, setPreferences] =
     useState<CheapGPTPreferences>(DEFAULT_PREFERENCES);
   const [activeView, setActiveView] = useState<AppView>("chat");
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [storageError, setStorageError] = useState("");
+  const latestStateRef = useRef<PersistedCheapGPTState>({
+    version: CHEAPGPT_STORAGE_VERSION,
+    activeConversationId: null,
+    conversations: [],
+    preferences: DEFAULT_PREFERENCES,
+  });
 
   useEffect(() => {
-    const restored =
-      typeof window === "undefined"
-        ? emptyPersistedState()
-        : loadPersistedState(window.localStorage);
     const routeId =
       typeof window === "undefined"
         ? null
@@ -50,37 +78,79 @@ export function useLocalConversations() {
         ? "chat"
         : viewFromPath(window.location.pathname);
     let cancelled = false;
-    queueMicrotask(() => {
-      if (cancelled) return;
-      setConversations(sortConversations(restored.conversations));
-      setPreferences(restored.preferences);
-      setActiveView(routeView);
-      setActiveConversationId(
-        routeView === "chat" &&
+    void recoverInterruptedDataImport()
+      .then(() => loadConversationState())
+      .then((restored) => {
+        if (cancelled) return;
+        const restoredConversations = sortConversations(restored.conversations);
+        const restoredActiveId =
+          routeView === "chat" &&
           routeId &&
-          restored.conversations.some(
+          restoredConversations.some(
             (conversation) => conversation.id === routeId,
           )
-          ? routeId
-          : restored.activeConversationId,
-      );
-      setHydrated(true);
-    });
+            ? routeId
+            : restored.activeConversationId;
+        setConversations(restoredConversations);
+        setPreferences(restored.preferences);
+        setActiveView(routeView);
+        setActiveProjectId(
+          routeView === "projects"
+            ? projectIdFromPath(window.location.pathname)
+            : null,
+        );
+        setActiveConversationId(restoredActiveId);
+        latestStateRef.current = {
+          version: CHEAPGPT_STORAGE_VERSION,
+          activeConversationId: restoredActiveId,
+          conversations: restoredConversations,
+          preferences: restored.preferences,
+        };
+        setHydrated(true);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setStorageError(
+          error instanceof Error ? error.message : "Chats could not be loaded.",
+        );
+        setHydrated(true);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
   useEffect(() => {
-    if (!hydrated || typeof window === "undefined") return;
+    if (!hydrated) return;
     const state: PersistedCheapGPTState = {
       version: CHEAPGPT_STORAGE_VERSION,
       activeConversationId,
       conversations,
       preferences,
     };
-    savePersistedState(window.localStorage, state);
+    latestStateRef.current = state;
+    const timer = window.setTimeout(() => {
+      void saveConversationState(state)
+        .then(() => setStorageError(""))
+        .catch((error: unknown) =>
+          setStorageError(
+            error instanceof Error ? error.message : "Chats could not be saved.",
+          ),
+        );
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [activeConversationId, conversations, hydrated, preferences]);
+
+  useEffect(
+    () => () => {
+      if (hydrated) {
+        void saveConversationState(latestStateRef.current).catch(
+          () => undefined,
+        );
+      }
+    },
+    [hydrated],
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -88,6 +158,11 @@ export function useLocalConversations() {
       const nextView = viewFromPath(window.location.pathname);
       const routeId = conversationIdFromPath(window.location.pathname);
       setActiveView(nextView);
+      setActiveProjectId(
+        nextView === "projects"
+          ? projectIdFromPath(window.location.pathname)
+          : null,
+      );
       if (nextView === "chat") {
         setActiveConversationId(
           routeId &&
@@ -111,15 +186,50 @@ export function useLocalConversations() {
       }
     }
     setActiveView("chat");
+    setActiveProjectId(null);
     setActiveConversationId(conversationId);
   }, []);
 
+  const openView = useCallback(
+    (view: AppView, options?: { projectId?: string | null }) => {
+      const projectId =
+        view === "projects" ? (options?.projectId ?? null) : null;
+      const nextPath = pathForView(view, projectId);
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname !== nextPath
+      ) {
+        window.history.pushState({}, "", nextPath);
+      }
+      setActiveConversationId(view === "chat" ? null : activeConversationId);
+      setActiveProjectId(projectId);
+      setActiveView(view);
+    },
+    [activeConversationId],
+  );
+
   const openProfile = useCallback(() => {
-    if (typeof window !== "undefined" && window.location.pathname !== "/profile") {
-      window.history.pushState({}, "", "/profile");
+    openView("profile");
+  }, [openView]);
+
+  const openProject = useCallback(
+    (projectId: string) => {
+      openView("projects", { projectId });
+    },
+    [openView],
+  );
+
+  const closeProject = useCallback(() => {
+    if (activeView !== "projects" || activeProjectId === null) return;
+    const nextPath = pathForView("projects");
+    if (
+      typeof window !== "undefined" &&
+      window.location.pathname !== nextPath
+    ) {
+      window.history.pushState({}, "", nextPath);
     }
-    setActiveView("profile");
-  }, []);
+    setActiveProjectId(null);
+  }, [activeProjectId, activeView]);
 
   const addConversation = useCallback((conversation: Conversation) => {
     setConversations((current) => upsertConversation(current, conversation));
@@ -146,9 +256,12 @@ export function useLocalConversations() {
       setConversations((current) =>
         current.filter((conversation) => conversation.id !== conversationId),
       );
-      if (activeConversationId === conversationId) navigate(null);
+      if (activeConversationId === conversationId) {
+        if (activeView === "chat") navigate(null);
+        else setActiveConversationId(null);
+      }
     },
-    [activeConversationId, navigate],
+    [activeConversationId, activeView, navigate],
   );
 
   const activeConversation = useMemo(
@@ -184,21 +297,86 @@ export function useLocalConversations() {
     [],
   );
 
+  const importConversations = useCallback(
+    async (
+      incoming: Conversation[],
+      mode: "merge" | "replace" = "merge",
+      restoredActiveConversationId?: string | null,
+    ) => {
+      const cleanIncoming = sortConversations(incoming);
+      const previousState = latestStateRef.current;
+      const nextConversations =
+        mode === "replace"
+          ? cleanIncoming
+          : cleanIncoming.reduce(
+              (merged, conversation) =>
+                upsertConversation(merged, conversation),
+              previousState.conversations,
+            );
+      const nextActiveConversationId =
+        mode === "replace"
+          ? restoredActiveConversationId ?? null
+          : previousState.activeConversationId;
+      const nextState: PersistedCheapGPTState = {
+        ...previousState,
+        activeConversationId: nextActiveConversationId,
+        conversations: nextConversations,
+      };
+
+      latestStateRef.current = nextState;
+      setConversations(nextConversations);
+      setActiveConversationId(nextActiveConversationId);
+      try {
+        await saveConversationState(nextState);
+        setStorageError("");
+      } catch (error) {
+        latestStateRef.current = previousState;
+        setConversations(previousState.conversations);
+        setActiveConversationId(previousState.activeConversationId);
+        const message =
+          error instanceof Error ? error.message : "Chats could not be saved.";
+        setStorageError(message);
+        throw new Error(message);
+      }
+    },
+    [],
+  );
+
+  const persistNow = useCallback(async () => {
+    try {
+      await saveConversationState(latestStateRef.current);
+      setStorageError("");
+      return true;
+    } catch (error) {
+      setStorageError(
+        error instanceof Error ? error.message : "Chats could not be saved.",
+      );
+      return false;
+    }
+  }, []);
+
   return {
     conversations,
     activeConversation,
     activeConversationId,
     activeView,
+    activeProjectId,
     preferences,
     hydrated,
+    storageError,
     addConversation,
     updateConversation,
     deleteConversation,
     newChat,
     selectConversation,
+    openView,
     openProfile,
+    openProject,
+    closeProject,
     setIntelligenceLevel,
     setModelOverride,
     setSidebarCollapsed,
+    importConversations,
+    persistNow,
   };
 }

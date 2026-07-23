@@ -47,6 +47,9 @@ export type Conversation = {
   createdAt: number;
   updatedAt: number;
   messages: ChatMessage[];
+  projectId?: string;
+  customGptId?: string;
+  source?: "local" | "chatgpt-import" | "scheduled";
 };
 
 export type OllamaModelDetails = {

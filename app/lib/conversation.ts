@@ -1,7 +1,3 @@
-import {
-  MAX_CONVERSATIONS,
-  MAX_MESSAGES_PER_CONVERSATION,
-} from "./constants.ts";
 import { createId } from "./id.ts";
 import { titleFromPrompt } from "./title.ts";
 import type {
@@ -62,7 +58,7 @@ export function upsertConversation(
   const withoutCurrent = conversations.filter(
     (conversation) => conversation.id !== next.id,
   );
-  return sortConversations([next, ...withoutCurrent]).slice(0, MAX_CONVERSATIONS);
+  return sortConversations([next, ...withoutCurrent]);
 }
 
 export function appendMessage(
@@ -72,9 +68,7 @@ export function appendMessage(
   return {
     ...conversation,
     updatedAt: Date.now(),
-    messages: [...conversation.messages, message].slice(
-      -MAX_MESSAGES_PER_CONVERSATION,
-    ),
+    messages: [...conversation.messages, message],
   };
 }
 

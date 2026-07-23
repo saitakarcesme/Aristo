@@ -10,5 +10,10 @@
 @import "./styles/menus.css";
 @import "./styles/dialogs.css";
 @import "./styles/profile.css";
+@import "./styles/workspace-library-projects.css";
+@import "./styles/workspace-scheduled-plugins.css";
+@import "./styles/project-detail.css";
+@import "./styles/sites.css";
+@import "./styles/custom-gpts.css";
 @import "./styles/responsive.css";
 @import "./styles/accessibility.css";
