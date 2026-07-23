@@ -1,0 +1,213 @@
+@media (max-width: 767px) {
+  :root {
+    --header-height: 52px;
+  }
+
+  .aristo-shell,
+  .aristo-shell.is-sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar,
+  .sidebar.is-collapsed {
+    position: fixed;
+    z-index: 300;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(320px, calc(100vw - 56px));
+    transform: translateX(-105%);
+    box-shadow: 18px 0 44px rgba(0, 0, 0, 0.38);
+  }
+
+  .sidebar.is-mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar.is-collapsed .sidebar-brand-row {
+    justify-content: space-between;
+    padding: 0 8px 0 13px;
+  }
+
+  .sidebar.is-collapsed .brand {
+    width: auto;
+    height: auto;
+    justify-content: flex-start;
+  }
+
+  .sidebar.is-collapsed .brand::after {
+    content: "Aristo";
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .sidebar.is-collapsed .sidebar-navigation {
+    padding: 8px 6px 0;
+  }
+
+  .sidebar.is-collapsed .new-chat-button {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 11px;
+    padding: 0 11px;
+  }
+
+  .sidebar.is-collapsed .new-chat-button::after {
+    content: "New chat";
+    font-size: 14px;
+  }
+
+  .sidebar.is-collapsed .profile-row {
+    justify-content: flex-start;
+    margin: 0 6px;
+    padding: 8px 10px;
+  }
+
+  .sidebar.is-collapsed .profile-row::after {
+    content: "Sait Akarçeşme · Local";
+    overflow: hidden;
+    color: var(--text-primary);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .desktop-sidebar-toggle {
+    display: none;
+  }
+
+  .mobile-close {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 9px;
+    color: var(--text-secondary);
+  }
+
+  .mobile-close:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+
+  .app-header {
+    justify-content: space-between;
+    padding: 0 10px;
+  }
+
+  .mobile-menu-button {
+    display: inline-grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border-radius: 9px;
+    color: var(--text-primary);
+  }
+
+  .header-brand-mobile {
+    position: absolute;
+    left: 50%;
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    transform: translateX(-50%);
+  }
+
+  .collapsed-sidebar-toggle {
+    display: none;
+  }
+
+  .mobile-overlay {
+    position: fixed;
+    z-index: 250;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.66);
+  }
+
+  .empty-state {
+    top: calc(50% - 145px);
+  }
+
+  .empty-state h1 {
+    font-size: 22px;
+    line-height: 29px;
+  }
+
+  .composer-dock,
+  .composer-dock.is-home {
+    right: 12px;
+    left: 12px;
+    width: auto;
+  }
+
+  .composer-dock {
+    bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .composer-dock.is-home {
+    top: calc(50% - 92px);
+  }
+
+  .composer-grid {
+    grid-template-columns: auto minmax(42px, 1fr) auto;
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .model-selector-trigger {
+    max-width: 118px;
+    padding-right: 5px;
+    padding-left: 7px;
+  }
+
+  .composer-trailing .icon-button {
+    display: none;
+  }
+
+  .model-menu {
+    right: -40px;
+  }
+
+  .thread-content {
+    padding-top: 10px;
+    padding-bottom: 138px;
+  }
+
+  .message-turn.user-message {
+    padding-top: 30px;
+  }
+
+  .user-turn,
+  .assistant-turn {
+    width: calc(100% - 24px);
+  }
+
+  .user-bubble,
+  .message-attachments {
+    max-width: 86%;
+  }
+
+  .assistant-turn {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .disclaimer {
+    font-size: 10px;
+  }
+
+  .toast {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1100px) {
+  .model-selector-trigger {
+    max-width: 160px;
+  }
+}
