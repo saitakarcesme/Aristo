@@ -1,0 +1,19 @@
+.app-header {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  width: 100%;
+  height: var(--header-height);
+  align-items: center;
+  padding: 0 12px;
+  background: var(--page-bg);
+}
+
+.collapsed-sidebar-toggle {
+  display: flex;
+}
+
+.mobile-menu-button,
+.header-brand-mobile {
+  display: none;
+}
