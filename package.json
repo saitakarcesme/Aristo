@@ -8,12 +8,13 @@
   "scripts": {
     "dev": "vinext dev",
     "build": "vinext build",
+    "build:vercel": "vite build --config vite.vercel.config.ts",
     "start": "vinext start",
     "typecheck": "tsc --noEmit",
     "test:unit": "node --test tests/*.test.mts",
     "test:contracts": "node --test tests/*.test.mjs",
     "test": "npm run typecheck && npm run test:unit && npm run build && npm run test:contracts",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vinext"
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern .vinext --ignore-pattern .vercel"
   },
   "dependencies": {
     "lucide-react": "^1.25.0",
@@ -32,6 +33,7 @@
     "brace-expansion": "1.1.16",
     "eslint": "9.39.4",
     "eslint-config-next": "16.2.6",
+    "nitro": "^3.0.260610-beta",
     "react-server-dom-webpack": "19.2.6",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",

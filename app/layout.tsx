@@ -37,9 +37,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "A private, local-first chat interface powered by every Ollama model installed on your computer.",
     icons: {
-      icon: "/favicon.svg",
-      shortcut: "/favicon.svg",
-      apple: "/favicon.svg",
+      icon: "/favicon.svg?v=chatgpt-mark",
+      shortcut: "/favicon.svg?v=chatgpt-mark",
+      apple: "/favicon.svg?v=chatgpt-mark",
     },
     manifest: "/manifest.webmanifest",
     openGraph: {
