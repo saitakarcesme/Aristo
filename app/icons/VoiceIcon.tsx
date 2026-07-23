@@ -1,6 +1,6 @@
 import { AudioLines } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function VoiceIcon(props: AristoIconProps) {
+export function VoiceIcon(props: CheapGPTIconProps) {
   return <AudioLines aria-hidden="true" focusable="false" {...props} />;
 }

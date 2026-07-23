@@ -32,7 +32,7 @@ export function Header({
         </div>
       )}
       <span className="header-brand-mobile" aria-hidden="true">
-        Aristo
+        CheapGPT
       </span>
     </header>
   );

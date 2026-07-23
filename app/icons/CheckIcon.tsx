@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function CheckIcon(props: AristoIconProps) {
+export function CheckIcon(props: CheapGPTIconProps) {
   return <Check aria-hidden="true" focusable="false" {...props} />;
 }

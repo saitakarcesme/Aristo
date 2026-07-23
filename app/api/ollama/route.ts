@@ -204,7 +204,7 @@ export async function POST(request: Request) {
           {
             role: "system",
             content:
-              "You are Aristo, a capable local assistant. Answer directly and clearly. Never reveal hidden chain-of-thought, private reasoning, scratch work, or internal analysis.",
+              "You are CheapGPT, a capable local assistant. Answer directly and clearly. Never reveal hidden chain-of-thought, private reasoning, scratch work, or internal analysis.",
           },
           ...messages,
         ],

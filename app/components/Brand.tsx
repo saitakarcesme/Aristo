@@ -1,20 +1,16 @@
 type BrandProps = {
-  collapsed?: boolean;
   onActivate: () => void;
 };
 
-export function Brand({ collapsed = false, onActivate }: BrandProps) {
+export function Brand({ onActivate }: BrandProps) {
   return (
     <button
       type="button"
       className="brand"
       onClick={onActivate}
-      aria-label="Aristo home"
+      aria-label="CheapGPT home"
     >
-      <span className="aristo-mark" aria-hidden="true">
-        A
-      </span>
-      {!collapsed && <span className="brand-name">Aristo</span>}
+      <span className="brand-name">CheapGPT</span>
     </button>
   );
 }

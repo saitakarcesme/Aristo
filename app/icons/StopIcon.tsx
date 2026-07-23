@@ -1,6 +1,6 @@
 import { Square } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function StopIcon(props: AristoIconProps) {
+export function StopIcon(props: CheapGPTIconProps) {
   return <Square aria-hidden="true" focusable="false" {...props} />;
 }

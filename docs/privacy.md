@@ -1,9 +1,10 @@
 # Privacy model
 
-Aristo is designed for a single local user.
+CheapGPT is designed for a single local user.
 
-- Conversation history is stored in the browser under `aristo.chat.v1`.
-- Model requests are sent to the same-origin Aristo route and then to the local
+- Conversation history is stored in the browser under `cheapgpt.chat.v1`.
+- Existing history from the pre-rename namespace is migrated once on first load.
+- Model requests are sent to the same-origin CheapGPT route and then to the local
   Ollama daemon.
 - There is no analytics SDK, account system, telemetry endpoint, remote
   database, or cloud model fallback.

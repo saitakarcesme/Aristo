@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  padding: 0 8px 0 13px;
+  padding: 0 8px 0 17px;
 }
 
 .sidebar.is-collapsed .sidebar-brand-row {
@@ -36,31 +36,9 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 9px;
   border-radius: 8px;
   color: var(--text-primary);
   text-align: left;
-}
-
-.aristo-mark,
-.assistant-mark {
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  background: #171717;
-  color: #ffffff;
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.aristo-mark {
-  width: 27px;
-  height: 27px;
-  flex: 0 0 27px;
-  font-size: 17px;
 }
 
 .brand-name {
@@ -83,9 +61,7 @@
 }
 
 .sidebar.is-collapsed .brand {
-  width: 36px;
-  height: 36px;
-  justify-content: center;
+  display: none;
 }
 
 .sidebar-navigation {

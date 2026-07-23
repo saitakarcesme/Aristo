@@ -1,6 +1,6 @@
 import { Trash2 } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function TrashIcon(props: AristoIconProps) {
+export function TrashIcon(props: CheapGPTIconProps) {
   return <Trash2 aria-hidden="true" focusable="false" {...props} />;
 }

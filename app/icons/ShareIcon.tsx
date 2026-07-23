@@ -1,6 +1,6 @@
 import { Share2 } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function ShareIcon(props: AristoIconProps) {
+export function ShareIcon(props: CheapGPTIconProps) {
   return <Share2 aria-hidden="true" focusable="false" {...props} />;
 }

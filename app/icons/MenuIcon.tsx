@@ -1,6 +1,6 @@
 import { Menu } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function MenuIcon(props: AristoIconProps) {
+export function MenuIcon(props: CheapGPTIconProps) {
   return <Menu aria-hidden="true" focusable="false" {...props} />;
 }

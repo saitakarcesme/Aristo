@@ -1,6 +1,6 @@
 import { RefreshCw } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function RegenerateIcon(props: AristoIconProps) {
+export function RegenerateIcon(props: CheapGPTIconProps) {
   return <RefreshCw aria-hidden="true" focusable="false" {...props} />;
 }

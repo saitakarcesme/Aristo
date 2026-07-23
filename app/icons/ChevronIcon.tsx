@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function ChevronIcon(props: AristoIconProps) {
+export function ChevronIcon(props: CheapGPTIconProps) {
   return <ChevronDown aria-hidden="true" focusable="false" {...props} />;
 }

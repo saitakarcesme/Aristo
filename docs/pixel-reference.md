@@ -13,7 +13,7 @@ Observed reference geometry:
 - Assistant body: 16 px type with 26 px line height.
 - Model popover: 16 px radius and `rgb(53, 53, 53)`.
 
-Aristo removes reference-only product navigation and substitutes its own mark,
+CheapGPT removes reference-only product navigation and substitutes its own
 model names, placeholder, disclaimer, and signed-in local identity. Geometry,
 spacing, typography, interaction density, and responsive behavior remain the
 comparison targets.

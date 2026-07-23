@@ -1,5 +1,5 @@
-import AristoApp from "../AristoApp";
+import CheapGPTApp from "../CheapGPTApp";
 
-export default function AristoRoute() {
-  return <AristoApp />;
+export default function CheapGPTRoute() {
+  return <CheapGPTApp />;
 }

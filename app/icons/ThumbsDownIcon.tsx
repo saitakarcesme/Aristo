@@ -1,6 +1,6 @@
 import { ThumbsDown } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function ThumbsDownIcon(props: AristoIconProps) {
+export function ThumbsDownIcon(props: CheapGPTIconProps) {
   return <ThumbsDown aria-hidden="true" focusable="false" {...props} />;
 }

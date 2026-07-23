@@ -1,5 +1,5 @@
-import AristoApp from "./AristoApp";
+import CheapGPTApp from "./CheapGPTApp";
 
 export default function Home() {
-  return <AristoApp />;
+  return <CheapGPTApp />;
 }

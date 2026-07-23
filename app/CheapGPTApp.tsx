@@ -48,7 +48,7 @@ function requestMessages(conversation: Conversation) {
   });
 }
 
-export default function AristoApp() {
+export default function CheapGPTApp() {
   const {
     conversations,
     activeConversation,

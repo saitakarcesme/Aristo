@@ -91,14 +91,14 @@ export type OllamaStreamFrame =
   | StreamDoneFrame
   | StreamErrorFrame;
 
-export type AristoPreferences = {
+export type CheapGPTPreferences = {
   selectedModel: string;
   sidebarCollapsed: boolean;
 };
 
-export type PersistedAristoState = {
+export type PersistedCheapGPTState = {
   version: 1;
   activeConversationId: string | null;
   conversations: Conversation[];
-  preferences: AristoPreferences;
+  preferences: CheapGPTPreferences;
 };

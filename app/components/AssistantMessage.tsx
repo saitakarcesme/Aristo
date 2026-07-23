@@ -18,9 +18,6 @@ export function AssistantMessage({
 }: AssistantMessageProps) {
   return (
     <div className="assistant-turn">
-      <div className="assistant-mark" aria-label="Aristo">
-        A
-      </div>
       <div
         className="assistant-content"
         role="status"

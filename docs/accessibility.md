@@ -1,6 +1,6 @@
 # Accessibility
 
-Aristo’s controls use native buttons, textareas, form submission, menus, and
+CheapGPT’s controls use native buttons, textareas, form submission, menus, and
 dialogs. Icon-only buttons always carry an accessible name and a visible
 tooltip.
 

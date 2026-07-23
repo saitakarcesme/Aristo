@@ -7,7 +7,7 @@ attachments, and optional local feedback.
 The persisted envelope is versioned:
 
 ```ts
-type PersistedAristoState = {
+type PersistedCheapGPTState = {
   version: 1;
   activeConversationId: string | null;
   conversations: Conversation[];

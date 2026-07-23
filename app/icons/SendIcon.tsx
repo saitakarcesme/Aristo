@@ -1,6 +1,6 @@
 import { ArrowUp } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function SendIcon(props: AristoIconProps) {
+export function SendIcon(props: CheapGPTIconProps) {
   return <ArrowUp aria-hidden="true" focusable="false" {...props} />;
 }

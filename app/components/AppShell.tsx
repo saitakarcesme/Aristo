@@ -15,7 +15,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div
-      className={`aristo-shell${sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}
+      className={`cheapgpt-shell${sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}
     >
       {sidebar}
       <div className="app-column">

@@ -26,7 +26,7 @@ export function ConfirmDialog({
     containerRef: dialogRef,
     initialFocusRef: cancelRef,
     restoreFocusRef,
-    inertSelector: ".aristo-shell",
+    inertSelector: ".cheapgpt-shell",
     onEscape: onCancel,
   });
 

@@ -1,6 +1,6 @@
 import { Pencil } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function RenameIcon(props: AristoIconProps) {
+export function RenameIcon(props: CheapGPTIconProps) {
   return <Pencil aria-hidden="true" focusable="false" {...props} />;
 }

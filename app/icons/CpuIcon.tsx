@@ -1,6 +1,6 @@
 import { Cpu } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function CpuIcon(props: AristoIconProps) {
+export function CpuIcon(props: CheapGPTIconProps) {
   return <Cpu aria-hidden="true" focusable="false" {...props} />;
 }

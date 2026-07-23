@@ -3,8 +3,8 @@
     --header-height: 52px;
   }
 
-  .aristo-shell,
-  .aristo-shell.is-sidebar-collapsed {
+  .cheapgpt-shell,
+  .cheapgpt-shell.is-sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -26,20 +26,14 @@
 
   .sidebar.is-collapsed .sidebar-brand-row {
     justify-content: space-between;
-    padding: 0 8px 0 13px;
+    padding: 0 8px 0 17px;
   }
 
   .sidebar.is-collapsed .brand {
+    display: flex;
     width: auto;
     height: auto;
     justify-content: flex-start;
-  }
-
-  .sidebar.is-collapsed .brand::after {
-    content: "Aristo";
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.025em;
   }
 
   .sidebar.is-collapsed .sidebar-navigation {
@@ -198,11 +192,6 @@
   .user-bubble,
   .message-attachments {
     max-width: 86%;
-  }
-
-  .assistant-turn {
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 10px;
   }
 
   .disclaimer {

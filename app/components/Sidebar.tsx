@@ -78,7 +78,7 @@ export function Sidebar({
         aria-label="Sidebar"
       >
         <div className="sidebar-brand-row">
-          <Brand collapsed={collapsed} onActivate={startNewChat} />
+          <Brand onActivate={startNewChat} />
           {!collapsed && (
             <div className="desktop-sidebar-toggle">
               <SidebarToggle collapsed={false} onClick={onToggleCollapsed} />

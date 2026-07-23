@@ -1,6 +1,6 @@
-# Aristo
+# CheapGPT
 
-Aristo is a private, local-first chat application with a familiar signed-in
+CheapGPT is a private, local-first chat application with a familiar signed-in
 conversation interface. It discovers every model returned by your local Ollama
 installation, preserves each full model name, and streams replies through a
 same-origin server route.
@@ -22,9 +22,15 @@ npm run dev
 Open the local URL printed by the development server. The default is usually
 `http://localhost:3000`.
 
+To install the recommended RTX 3090 model set:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\pull-rtx3090-models.ps1
+```
+
 ## Product scope
 
-- Signed-in Aristo shell without login or upgrade prompts
+- Signed-in CheapGPT shell without login or upgrade prompts
 - New chat as the only primary navigation action
 - Device-local chat history, rename, and delete
 - Complete dynamic Ollama model picker
@@ -50,5 +56,5 @@ complete validation story.
 ## Privacy
 
 Chats stay in browser storage on the current device. Model discovery and
-generation requests are proxied only to the local Ollama service. Aristo does
+generation requests are proxied only to the local Ollama service. CheapGPT does
 not include analytics, accounts, cloud storage, or a remote model provider.

@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ARISTO_STORAGE_KEY } from "../app/lib/constants.ts";
+import {
+  CHEAPGPT_STORAGE_KEY,
+  LEGACY_STORAGE_KEY,
+} from "../app/lib/constants.ts";
 import { createConversation, createUserMessage } from "../app/lib/conversation.ts";
 import {
   emptyPersistedState,
@@ -41,6 +44,29 @@ test("round-trips local conversations and preferences", () => {
     },
   };
   assert.equal(savePersistedState(storage, state), true);
-  assert.ok(values.has(ARISTO_STORAGE_KEY));
+  assert.ok(values.has(CHEAPGPT_STORAGE_KEY));
+  assert.deepEqual(loadPersistedState(storage), state);
+});
+
+test("migrates the previous storage namespace exactly once", () => {
+  const { storage, values } = memoryStorage();
+  const conversation = createConversation("qwen:latest", createUserMessage("Hi"));
+  const state = {
+    version: 1 as const,
+    activeConversationId: conversation.id,
+    conversations: [conversation],
+    preferences: {
+      selectedModel: "qwen:latest",
+      sidebarCollapsed: false,
+    },
+  };
+
+  values.set(LEGACY_STORAGE_KEY, JSON.stringify(state));
+
+  assert.deepEqual(loadPersistedState(storage), state);
+  assert.equal(values.get(CHEAPGPT_STORAGE_KEY), JSON.stringify(state));
+  assert.equal(values.has(LEGACY_STORAGE_KEY), false);
+
+  values.set(LEGACY_STORAGE_KEY, JSON.stringify(emptyPersistedState()));
   assert.deepEqual(loadPersistedState(storage), state);
 });

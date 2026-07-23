@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function CloseIcon(props: AristoIconProps) {
+export function CloseIcon(props: CheapGPTIconProps) {
   return <X aria-hidden="true" focusable="false" {...props} />;
 }

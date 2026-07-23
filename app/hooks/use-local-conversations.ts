@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ARISTO_STORAGE_VERSION, DEFAULT_PREFERENCES } from "../lib/constants";
+import { CHEAPGPT_STORAGE_VERSION, DEFAULT_PREFERENCES } from "../lib/constants";
 import { sortConversations, upsertConversation } from "../lib/conversation";
 import {
   emptyPersistedState,
@@ -9,9 +9,9 @@ import {
   savePersistedState,
 } from "../lib/storage";
 import type {
-  AristoPreferences,
+  CheapGPTPreferences,
   Conversation,
-  PersistedAristoState,
+  PersistedCheapGPTState,
 } from "../lib/types";
 
 function conversationIdFromPath(pathname: string) {
@@ -25,7 +25,7 @@ export function useLocalConversations() {
     null,
   );
   const [preferences, setPreferences] =
-    useState<AristoPreferences>(DEFAULT_PREFERENCES);
+    useState<CheapGPTPreferences>(DEFAULT_PREFERENCES);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -59,8 +59,8 @@ export function useLocalConversations() {
 
   useEffect(() => {
     if (!hydrated || typeof window === "undefined") return;
-    const state: PersistedAristoState = {
-      version: ARISTO_STORAGE_VERSION,
+    const state: PersistedCheapGPTState = {
+      version: CHEAPGPT_STORAGE_VERSION,
       activeConversationId,
       conversations,
       preferences,

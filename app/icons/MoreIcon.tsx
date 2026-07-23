@@ -1,6 +1,6 @@
 import { Ellipsis } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function MoreIcon(props: AristoIconProps) {
+export function MoreIcon(props: CheapGPTIconProps) {
   return <Ellipsis aria-hidden="true" focusable="false" {...props} />;
 }

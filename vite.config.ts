@@ -38,7 +38,7 @@ function localTelemetry(): Plugin {
   let previousCpu = readCpuSnapshot();
 
   return {
-    name: "aristo-local-telemetry",
+    name: "cheapgpt-local-telemetry",
     configureServer(server) {
       server.middlewares.use("/api/system-metrics", async (request, response) => {
         response.setHeader("Content-Type", "application/json; charset=utf-8");

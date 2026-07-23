@@ -1,6 +1,6 @@
 # Testing
 
-Aristo has four verification layers.
+CheapGPT has four verification layers.
 
 1. `npm run typecheck` validates strict TypeScript contracts.
 2. `npm run test:unit` covers storage, attachments, titles, conversation

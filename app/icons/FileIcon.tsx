@@ -1,6 +1,6 @@
 import { FileText } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function FileIcon(props: AristoIconProps) {
+export function FileIcon(props: CheapGPTIconProps) {
   return <FileText aria-hidden="true" focusable="false" {...props} />;
 }

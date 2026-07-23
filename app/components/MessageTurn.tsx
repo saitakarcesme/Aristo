@@ -24,7 +24,7 @@ export function MessageTurn({
   return (
     <article className={`message-turn ${message.role}-message`}>
       <h2 className="sr-only">
-        {message.role === "user" ? "You said:" : "Aristo said:"}
+        {message.role === "user" ? "You said:" : "CheapGPT said:"}
       </h2>
       {message.role === "user" ? (
         <UserMessage message={message} />

@@ -1,9 +1,10 @@
-import type { AristoPreferences } from "./types.ts";
+import type { CheapGPTPreferences } from "./types.ts";
 
-export const ARISTO_STORAGE_KEY = "aristo.chat.v1";
-export const ARISTO_STORAGE_VERSION = 1 as const;
+export const CHEAPGPT_STORAGE_KEY = "cheapgpt.chat.v1";
+export const LEGACY_STORAGE_KEY = "\u0061risto.chat.v1";
+export const CHEAPGPT_STORAGE_VERSION = 1 as const;
 
-export const DEFAULT_PREFERENCES: AristoPreferences = {
+export const DEFAULT_PREFERENCES: CheapGPTPreferences = {
   selectedModel: "",
   sidebarCollapsed: false,
 };

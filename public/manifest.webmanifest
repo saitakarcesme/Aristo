@@ -1,6 +1,6 @@
 {
-  "name": "Aristo",
-  "short_name": "Aristo",
+  "name": "CheapGPT",
+  "short_name": "CheapGPT",
   "description": "A private local conversation workspace powered by Ollama.",
   "start_url": "/",
   "display": "standalone",

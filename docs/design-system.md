@@ -1,6 +1,6 @@
 # Design system
 
-Aristo uses the measured geometry of the current signed-in conversation layout
+CheapGPT uses the measured geometry of the current signed-in conversation layout
 while maintaining its own name and identity.
 
 | Token | Value | Purpose |
@@ -16,5 +16,5 @@ The canvas is black, the composer is `#212121`, the model popover is `#353535`,
 and user messages use `#ececec` with dark text. Typography uses the operating
 system sans-serif stack so native metrics match the reference browser.
 
-Aristo’s mark is an italic “A” in a compact circular field. It deliberately
-avoids the OpenAI symbol while keeping the same visual weight in the shell.
+The product name is rendered as text without a leading logo, and assistant
+responses begin directly on the conversation column’s left edge.

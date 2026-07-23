@@ -1,6 +1,6 @@
 import { Paperclip } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function PaperclipIcon(props: AristoIconProps) {
+export function PaperclipIcon(props: CheapGPTIconProps) {
   return <Paperclip aria-hidden="true" focusable="false" {...props} />;
 }

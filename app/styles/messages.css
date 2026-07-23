@@ -104,17 +104,7 @@
 }
 
 .assistant-turn {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  align-items: start;
-  gap: 12px;
-}
-
-.assistant-mark {
-  width: 24px;
-  height: 24px;
-  margin-top: 1px;
-  font-size: 15px;
+  display: block;
 }
 
 .assistant-content {

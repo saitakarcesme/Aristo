@@ -1,6 +1,6 @@
 # Architecture
 
-Aristo keeps the application intentionally small and local.
+CheapGPT keeps the application intentionally small and local.
 
 ```text
 Browser UI
@@ -25,5 +25,5 @@ selected model name, the active chat, and the sidebar preference.
 
 The UI is split by responsibility: `components` renders the product, `hooks`
 connect browser capabilities, and `lib` contains testable domain logic. The
-root `AristoApp` coordinates generation tokens so an old or cancelled stream
+root `CheapGPTApp` coordinates generation tokens so an old or cancelled stream
 cannot overwrite a newer reply.

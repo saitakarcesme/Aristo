@@ -1,6 +1,6 @@
 export function LoadingDots() {
   return (
-    <span className="loading-dots" aria-label="Aristo is responding">
+    <span className="loading-dots" aria-label="CheapGPT is responding">
       <span />
       <span />
       <span />

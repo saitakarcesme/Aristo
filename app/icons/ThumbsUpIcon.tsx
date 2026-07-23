@@ -1,6 +1,6 @@
 import { ThumbsUp } from "lucide-react";
-import type { AristoIconProps } from "./icon-types";
+import type { CheapGPTIconProps } from "./icon-types";
 
-export function ThumbsUpIcon(props: AristoIconProps) {
+export function ThumbsUpIcon(props: CheapGPTIconProps) {
   return <ThumbsUp aria-hidden="true" focusable="false" {...props} />;
 }
