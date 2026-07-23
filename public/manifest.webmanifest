@@ -1,0 +1,17 @@
+{
+  "name": "Aristo",
+  "short_name": "Aristo",
+  "description": "A private local conversation workspace powered by Ollama.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
