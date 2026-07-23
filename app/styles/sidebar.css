@@ -126,6 +126,11 @@
   padding: 0;
 }
 
+.sidebar.is-collapsed .history-section,
+.sidebar.is-collapsed .history-spacer {
+  display: none;
+}
+
 .history-spacer {
   flex: 1;
 }
@@ -150,6 +155,7 @@
 
 .conversation-list {
   min-height: 0;
+  flex: 1;
   overflow-x: visible;
   overflow-y: auto;
   padding-bottom: 8px;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type RefObject } from "react";
 import { CloseIcon } from "../icons";
 import { renameConversation as renameConversationValue } from "../lib/conversation";
 import type { Conversation } from "../lib/types";
@@ -13,6 +13,7 @@ import { RenameDialog } from "./RenameDialog";
 import { SidebarToggle } from "./SidebarToggle";
 
 type SidebarProps = {
+  sidebarRef: RefObject<HTMLElement | null>;
   collapsed: boolean;
   mobileOpen: boolean;
   connected: boolean;
@@ -30,6 +31,7 @@ type SidebarProps = {
 };
 
 export function Sidebar({
+  sidebarRef,
   collapsed,
   mobileOpen,
   connected,
@@ -44,6 +46,7 @@ export function Sidebar({
 }: SidebarProps) {
   const [renameTarget, setRenameTarget] = useState<Conversation | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Conversation | null>(null);
+  const dialogTriggerRef = useRef<HTMLButtonElement>(null);
 
   const selectAndClose = (conversationId: string) => {
     onSelect(conversationId);
@@ -55,9 +58,22 @@ export function Sidebar({
     onCloseMobile();
   };
 
+  const rememberDialogTrigger = () => {
+    const active =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    dialogTriggerRef.current =
+      active
+        ?.closest(".conversation-item")
+        ?.querySelector<HTMLButtonElement>(".conversation-more") ?? null;
+  };
+
   return (
     <>
       <aside
+        ref={sidebarRef}
+        tabIndex={-1}
         className={`sidebar${collapsed ? " is-collapsed" : ""}${mobileOpen ? " is-mobile-open" : ""}`}
         aria-label="Sidebar"
       >
@@ -72,6 +88,7 @@ export function Sidebar({
             type="button"
             className="mobile-close"
             aria-label="Close sidebar"
+            data-initial-focus
             onClick={onCloseMobile}
           >
             <CloseIcon size={21} strokeWidth={1.8} />
@@ -84,15 +101,19 @@ export function Sidebar({
             active={activeConversationId === null}
             onClick={startNewChat}
           />
-          {!collapsed && (
-            <ConversationHistory
-              conversations={conversations}
-              activeConversationId={activeConversationId}
-              onSelect={selectAndClose}
-              onRename={setRenameTarget}
-              onDelete={setDeleteTarget}
-            />
-          )}
+          <ConversationHistory
+            conversations={conversations}
+            activeConversationId={activeConversationId}
+            onSelect={selectAndClose}
+            onRename={(conversation) => {
+              rememberDialogTrigger();
+              setRenameTarget(conversation);
+            }}
+            onDelete={(conversation) => {
+              rememberDialogTrigger();
+              setDeleteTarget(conversation);
+            }}
+          />
         </nav>
 
         <ProfileRow collapsed={collapsed} connected={connected} />
@@ -100,6 +121,7 @@ export function Sidebar({
 
       <RenameDialog
         conversation={renameTarget}
+        restoreFocusRef={dialogTriggerRef}
         onCancel={() => setRenameTarget(null)}
         onConfirm={(title) => {
           if (renameTarget) {
@@ -112,6 +134,7 @@ export function Sidebar({
       />
       <ConfirmDialog
         conversation={deleteTarget}
+        restoreFocusRef={dialogTriggerRef}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => {
           if (deleteTarget) onDeleteConversation(deleteTarget.id);

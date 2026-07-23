@@ -1,34 +1,46 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import { useFocusTrap } from "../hooks/use-focus-trap";
 import type { Conversation } from "../lib/types";
 
 type RenameDialogProps = {
   conversation: Conversation | null;
+  restoreFocusRef: RefObject<HTMLElement | null>;
   onCancel: () => void;
   onConfirm: (title: string) => void;
 };
 
 export function RenameDialog({
   conversation,
+  restoreFocusRef,
   onCancel,
   onConfirm,
 }: RenameDialogProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap({
+    active: Boolean(conversation),
+    containerRef: dialogRef,
+    initialFocusRef: inputRef,
+    restoreFocusRef,
+    inertSelector: ".aristo-shell",
+    onEscape: onCancel,
+  });
 
   useEffect(() => {
-    if (!conversation) return;
-    queueMicrotask(() => {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    });
+    if (conversation) queueMicrotask(() => inputRef.current?.select());
   }, [conversation]);
 
-  if (!conversation) return null;
+  if (!conversation || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div className="dialog-backdrop" role="presentation" onMouseDown={onCancel}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="dialog-card"
         role="dialog"
         aria-modal="true"
@@ -64,6 +76,7 @@ export function RenameDialog({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

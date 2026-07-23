@@ -21,7 +21,12 @@ export function AssistantMessage({
       <div className="assistant-mark" aria-label="Aristo">
         A
       </div>
-      <div className="assistant-content">
+      <div
+        className="assistant-content"
+        role="status"
+        aria-live="polite"
+        aria-atomic="false"
+      >
         {message.content ? (
           <MarkdownContent content={message.content} />
         ) : message.status === "streaming" ? (

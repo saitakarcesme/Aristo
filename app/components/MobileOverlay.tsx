@@ -6,10 +6,9 @@ type MobileOverlayProps = {
 export function MobileOverlay({ open, onClick }: MobileOverlayProps) {
   if (!open) return null;
   return (
-    <button
-      type="button"
+    <div
       className="mobile-overlay"
-      aria-label="Close sidebar"
+      aria-hidden="true"
       onClick={onClick}
     />
   );

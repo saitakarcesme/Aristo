@@ -46,6 +46,14 @@
     padding: 8px 6px 0;
   }
 
+  .sidebar.is-collapsed .history-section {
+    display: flex;
+  }
+
+  .sidebar.is-collapsed .history-spacer {
+    display: block;
+  }
+
   .sidebar.is-collapsed .new-chat-button {
     width: 100%;
     justify-content: flex-start;

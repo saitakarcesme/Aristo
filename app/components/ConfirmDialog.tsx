@@ -1,21 +1,42 @@
+"use client";
+
+import { useRef, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import { useFocusTrap } from "../hooks/use-focus-trap";
 import type { Conversation } from "../lib/types";
 
 type ConfirmDialogProps = {
   conversation: Conversation | null;
+  restoreFocusRef: RefObject<HTMLElement | null>;
   onCancel: () => void;
   onConfirm: () => void;
 };
 
 export function ConfirmDialog({
   conversation,
+  restoreFocusRef,
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
-  if (!conversation) return null;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
-  return (
+  useFocusTrap({
+    active: Boolean(conversation),
+    containerRef: dialogRef,
+    initialFocusRef: cancelRef,
+    restoreFocusRef,
+    inertSelector: ".aristo-shell",
+    onEscape: onCancel,
+  });
+
+  if (!conversation || typeof document === "undefined") return null;
+
+  return createPortal(
     <div className="dialog-backdrop" role="presentation" onMouseDown={onCancel}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="dialog-card"
         role="alertdialog"
         aria-modal="true"
@@ -28,14 +49,24 @@ export function ConfirmDialog({
           This will remove “{conversation.title}” from this device.
         </p>
         <div className="dialog-actions">
-          <button type="button" className="secondary-dialog-button" onClick={onCancel}>
+          <button
+            ref={cancelRef}
+            type="button"
+            className="secondary-dialog-button"
+            onClick={onCancel}
+          >
             Cancel
           </button>
-          <button type="button" className="danger-dialog-button" onClick={onConfirm}>
+          <button
+            type="button"
+            className="danger-dialog-button"
+            onClick={onConfirm}
+          >
             Delete
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
