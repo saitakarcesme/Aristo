@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { fetchOllama } from "../lib/ollama-client.ts";
 import type { ModelsResponse, OllamaModel } from "../lib/types";
 
 function isModel(value: unknown): value is OllamaModel {
@@ -48,7 +49,7 @@ export function useOllamaModels() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/ollama", {
+    fetchOllama({
       cache: "no-store",
       signal: controller.signal,
     })

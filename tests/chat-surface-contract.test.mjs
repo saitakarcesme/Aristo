@@ -70,7 +70,14 @@ test("empty chat starters write real prompts into and focus the composer", async
   assert.match(emptyState, /onStarterSelect\(starter\.prompt\)/);
   assert.match(chatView, /onPromptChange\(starterPrompt\)/);
   assert.match(chatView, /setComposerFocusRequest/);
+  assert.match(chatView, /prompt\.length === 0 && attachments\.length === 0/);
+  assert.match(chatView, /showStarterActions=\{showStarterActions\}/);
+  assert.match(emptyState, /\{showStarterActions && \(/);
   assert.match(composer, /textarea\.focus\(\)/);
   assert.match(composer, /textarea\.setSelectionRange/);
+  assert.doesNotMatch(
+    composer,
+    /Boolean\(selectedModel\)\s*&&\s*!generating/,
+  );
   assert.match(css, /\.starter-actions/);
 });

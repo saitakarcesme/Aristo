@@ -70,7 +70,6 @@ export function Composer({
   });
   const canSend =
     Boolean(value.trim() || attachments.length) &&
-    Boolean(selectedModel) &&
     !generating;
 
   useEffect(() => {

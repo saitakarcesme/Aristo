@@ -1,6 +1,7 @@
 import { GlobeIcon, ImageIcon, RenameIcon } from "../icons";
 
 type EmptyStateProps = {
+  showStarterActions: boolean;
   onStarterSelect: (prompt: string) => void;
 };
 
@@ -22,26 +23,31 @@ const STARTERS = [
   },
 ] as const;
 
-export function EmptyState({ onStarterSelect }: EmptyStateProps) {
+export function EmptyState({
+  showStarterActions,
+  onStarterSelect,
+}: EmptyStateProps) {
   return (
     <div className="empty-state">
       <div className="empty-state-inner">
         <h1>Where should we begin?</h1>
-        <div className="starter-actions" aria-label="Start a conversation">
-          {STARTERS.map((starter) => {
-            const StarterIcon = starter.icon;
-            return (
-              <button
-                key={starter.label}
-                type="button"
-                onClick={() => onStarterSelect(starter.prompt)}
-              >
-                <StarterIcon size={18} strokeWidth={1.7} />
-                <span>{starter.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        {showStarterActions && (
+          <div className="starter-actions" aria-label="Start a conversation">
+            {STARTERS.map((starter) => {
+              const StarterIcon = starter.icon;
+              return (
+                <button
+                  key={starter.label}
+                  type="button"
+                  onClick={() => onStarterSelect(starter.prompt)}
+                >
+                  <StarterIcon size={18} strokeWidth={1.7} />
+                  <span>{starter.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

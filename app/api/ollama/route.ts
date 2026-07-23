@@ -8,6 +8,10 @@ const OLLAMA_BACKENDS = [
   },
 ] as const;
 
+const TRUSTED_REMOTE_ORIGINS = new Set([
+  "https://cheapgpt-rho.vercel.app",
+]);
+
 type Backend = (typeof OLLAMA_BACKENDS)[number];
 
 type OllamaModelPayload = {
@@ -76,18 +80,51 @@ function securityError(error: string, status: 403 | 415) {
   );
 }
 
+type LocalRequestAccess = {
+  corsOrigin: string | null;
+  rejected: Response | null;
+};
+
+function responseWithCors(response: Response, origin: string | null) {
+  if (!origin) return response;
+  const headers = new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin", origin);
+  headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  headers.set("Access-Control-Allow-Headers", "Content-Type");
+  headers.set("Access-Control-Allow-Private-Network", "true");
+  headers.set("Access-Control-Max-Age", "600");
+  headers.append("Vary", "Origin");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 function validateLocalRequest(request: Request) {
   let requestUrl: URL;
   try {
     requestUrl = new URL(request.url);
   } catch {
-    return securityError("Only local CheapGPT requests are allowed.", 403);
+    return {
+      corsOrigin: null,
+      rejected: securityError(
+        "Only local CheapGPT requests are allowed.",
+        403,
+      ),
+    } satisfies LocalRequestAccess;
   }
   if (
     (requestUrl.protocol !== "http:" && requestUrl.protocol !== "https:") ||
     !isLoopbackHostname(requestUrl.hostname)
   ) {
-    return securityError("Only local CheapGPT requests are allowed.", 403);
+    return {
+      corsOrigin: null,
+      rejected: securityError(
+        "Only local CheapGPT requests are allowed.",
+        403,
+      ),
+    } satisfies LocalRequestAccess;
   }
 
   const host = request.headers.get("host")?.trim();
@@ -98,10 +135,22 @@ function validateLocalRequest(request: Request) {
         !isLoopbackHostname(hostUrl.hostname) ||
         hostUrl.host !== requestUrl.host
       ) {
-        return securityError("Request host did not match CheapGPT.", 403);
+        return {
+          corsOrigin: null,
+          rejected: securityError(
+            "Request host did not match CheapGPT.",
+            403,
+          ),
+        } satisfies LocalRequestAccess;
       }
     } catch {
-      return securityError("Request host did not match CheapGPT.", 403);
+      return {
+        corsOrigin: null,
+        rejected: securityError(
+          "Request host did not match CheapGPT.",
+          403,
+        ),
+      } satisfies LocalRequestAccess;
     }
   }
 
@@ -109,26 +158,71 @@ function validateLocalRequest(request: Request) {
     .get("sec-fetch-site")
     ?.trim()
     .toLocaleLowerCase("en-US");
+  const origin = request.headers.get("origin")?.trim();
+  if (origin) {
+    try {
+      const normalizedOrigin = new URL(origin).origin;
+      if (normalizedOrigin === requestUrl.origin) {
+        if (
+          fetchSite &&
+          fetchSite !== "same-origin" &&
+          fetchSite !== "none"
+        ) {
+          return {
+            corsOrigin: null,
+            rejected: securityError(
+              "Cross-site Ollama requests are not allowed.",
+              403,
+            ),
+          } satisfies LocalRequestAccess;
+        }
+        return {
+          corsOrigin: null,
+          rejected: null,
+        } satisfies LocalRequestAccess;
+      }
+      if (TRUSTED_REMOTE_ORIGINS.has(normalizedOrigin)) {
+        return {
+          corsOrigin: normalizedOrigin,
+          rejected: null,
+        } satisfies LocalRequestAccess;
+      }
+      return {
+        corsOrigin: null,
+        rejected: securityError(
+          "Request origin did not match CheapGPT.",
+          403,
+        ),
+      } satisfies LocalRequestAccess;
+    } catch {
+      return {
+        corsOrigin: null,
+        rejected: securityError(
+          "Request origin did not match CheapGPT.",
+          403,
+        ),
+      } satisfies LocalRequestAccess;
+    }
+  }
+
   if (
     fetchSite &&
     fetchSite !== "same-origin" &&
     fetchSite !== "none"
   ) {
-    return securityError("Cross-site Ollama requests are not allowed.", 403);
+    return {
+      corsOrigin: null,
+      rejected: securityError(
+        "Cross-site Ollama requests are not allowed.",
+        403,
+      ),
+    } satisfies LocalRequestAccess;
   }
 
-  const origin = request.headers.get("origin")?.trim();
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== requestUrl.origin) {
-        return securityError("Request origin did not match CheapGPT.", 403);
-      }
-    } catch {
-      return securityError("Request origin did not match CheapGPT.", 403);
-    }
-  }
-
-  return null;
+  return {
+    corsOrigin: null,
+    rejected: null,
+  } satisfies LocalRequestAccess;
 }
 
 function abortSignal(signal: AbortSignal, timeoutMs: number) {
@@ -166,8 +260,8 @@ async function loadBackendModels(backend: Backend, signal: AbortSignal) {
 }
 
 export async function GET(request: Request) {
-  const rejected = validateLocalRequest(request);
-  if (rejected) return rejected;
+  const access = validateLocalRequest(request);
+  if (access.rejected) return access.rejected;
 
   const results = await Promise.allSettled(
     OLLAMA_BACKENDS.map((backend) =>
@@ -225,11 +319,14 @@ export async function GET(request: Request) {
     };
   });
 
-  return Response.json({
-    connected: backends.some((backend) => backend.connected),
-    models,
-    backends,
-  });
+  return responseWithCors(
+    Response.json({
+      connected: backends.some((backend) => backend.connected),
+      models,
+      backends,
+    }),
+    access.corsOrigin,
+  );
 }
 
 function safeMessages(value: ChatRequest["messages"]) {
@@ -255,8 +352,10 @@ function encodedFrame(value: unknown) {
 }
 
 export async function POST(request: Request) {
-  const rejected = validateLocalRequest(request);
-  if (rejected) return rejected;
+  const access = validateLocalRequest(request);
+  if (access.rejected) return access.rejected;
+  const finish = (response: Response) =>
+    responseWithCors(response, access.corsOrigin);
 
   const contentType = request.headers
     .get("content-type")
@@ -264,14 +363,18 @@ export async function POST(request: Request) {
     ?.trim()
     .toLocaleLowerCase("en-US");
   if (contentType !== "application/json") {
-    return securityError("Content-Type must be application/json.", 415);
+    return finish(
+      securityError("Content-Type must be application/json.", 415),
+    );
   }
 
   let body: ChatRequest;
   try {
     body = (await request.json()) as ChatRequest;
   } catch {
-    return Response.json({ error: "Invalid JSON request." }, { status: 400 });
+    return finish(
+      Response.json({ error: "Invalid JSON request." }, { status: 400 }),
+    );
   }
 
   const model = body.model?.trim() ?? "";
@@ -280,9 +383,11 @@ export async function POST(request: Request) {
   const context =
     typeof body.context === "string" ? body.context.trim().slice(0, 500_000) : "";
   if (!model || !backend || !messages.length) {
-    return Response.json(
-      { error: "A valid local model and at least one message are required." },
-      { status: 400 },
+    return finish(
+      Response.json(
+        { error: "A valid local model and at least one message are required." },
+        { status: 400 },
+      ),
     );
   }
 
@@ -313,21 +418,25 @@ export async function POST(request: Request) {
       signal: request.signal,
     });
   } catch (error) {
-    return Response.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "The local Ollama service could not be reached.",
-      },
-      { status: 503 },
+    return finish(
+      Response.json(
+        {
+          error:
+            error instanceof Error
+              ? error.message
+              : "The local Ollama service could not be reached.",
+        },
+        { status: 503 },
+      ),
     );
   }
 
   if (!upstream.ok || !upstream.body) {
-    return Response.json(
-      { error: await errorMessage(upstream) },
-      { status: 502 },
+    return finish(
+      Response.json(
+        { error: await errorMessage(upstream) },
+        { status: 502 },
+      ),
     );
   }
 
@@ -431,11 +540,28 @@ export async function POST(request: Request) {
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "application/x-ndjson; charset=utf-8",
-      "Cache-Control": "no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return finish(
+    new Response(stream, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    }),
+  );
+}
+
+export function OPTIONS(request: Request) {
+  const access = validateLocalRequest(request);
+  if (access.rejected) return access.rejected;
+  return responseWithCors(
+    new Response(null, {
+      status: 204,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    }),
+    access.corsOrigin,
+  );
 }

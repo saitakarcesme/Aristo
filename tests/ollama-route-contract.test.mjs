@@ -14,5 +14,8 @@ test("the same-origin route discovers every model and streams visible content", 
   assert.match(source, /request\.headers\.get\("origin"\)/);
   assert.match(source, /request\.headers\.get\("host"\)/);
   assert.match(source, /contentType !== "application\/json"/);
+  assert.match(source, /TRUSTED_REMOTE_ORIGINS/);
+  assert.match(source, /Access-Control-Allow-Private-Network/);
+  assert.match(source, /export function OPTIONS/);
   assert.doesNotMatch(source, /models\.slice\(/);
 });

@@ -40,6 +40,7 @@ import { resolveIntelligenceModel } from "./lib/intelligence";
 import { runCrashSafeDataImport } from "./lib/import-journal";
 import { libraryAssetToTextAttachment } from "./lib/library-chat";
 import { NdjsonFrameDecoder } from "./lib/ollama-stream";
+import { fetchOllama } from "./lib/ollama-client.ts";
 import {
   enabledSkillInstructions,
   resolvedPluginCatalog,
@@ -396,7 +397,7 @@ export default function CheapGPTApp() {
       let outcome: "succeeded" | "failed" | "stopped" = "stopped";
 
       try {
-        const response = await fetch("/api/ollama", {
+        const response = await fetchOllama({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -713,8 +714,13 @@ export default function CheapGPTApp() {
   ]);
 
   const submitPrompt = useCallback(() => {
-    if (generating || !selectedModel) {
-      if (!selectedModel) showToast("Choose an installed Ollama model first.");
+    if (generating) return;
+    if (loadingModels) {
+      showToast("Loading local Ollama models…");
+      return;
+    }
+    if (!selectedModel) {
+      showToast(modelError || "Choose an installed Ollama model first.");
       return;
     }
     const content = prompt.trim();
@@ -760,6 +766,8 @@ export default function CheapGPTApp() {
     addConversation,
     attachments,
     generating,
+    loadingModels,
+    modelError,
     prompt,
     pendingProjectId,
     pendingCustomGptId,

@@ -68,6 +68,8 @@ export function ChatView({
     onPromptChange(starterPrompt);
     setComposerFocusRequest((current) => current + 1);
   };
+  const showStarterActions =
+    prompt.length === 0 && attachments.length === 0;
 
   return (
     <main id="main" className={`chat-main${conversation ? " has-chat" : " is-empty"}`}>
@@ -79,7 +81,10 @@ export function ChatView({
           onNotice={onNotice}
         />
       ) : (
-        <EmptyState onStarterSelect={selectStarter} />
+        <EmptyState
+          showStarterActions={showStarterActions}
+          onStarterSelect={selectStarter}
+        />
       )}
 
       <div className={`composer-dock${conversation ? "" : " is-home"}`}>
