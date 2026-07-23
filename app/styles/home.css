@@ -1,0 +1,53 @@
+.empty-state {
+  position: absolute;
+  top: calc(50% - 167px);
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  text-align: center;
+}
+
+.empty-state h1 {
+  display: flex;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 400;
+  height: 42px;
+  align-items: center;
+  letter-spacing: normal;
+  line-height: 28px;
+}
+
+.composer-dock {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  bottom: 16px;
+  left: 0;
+  display: flex;
+  width: min(var(--thread-width), calc(100% - 32px));
+  margin: 0 auto;
+  flex-direction: column-reverse;
+  gap: 9px;
+}
+
+.composer-dock.is-home {
+  top: calc(50% - 102px);
+  bottom: auto;
+  flex-direction: column;
+}
+
+.disclaimer {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.composer-dock.is-home .disclaimer {
+  display: none;
+}
