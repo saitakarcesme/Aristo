@@ -25,6 +25,8 @@
 
 .composer-attach-button {
   align-self: end;
+  margin-bottom: 3px;
+  border-radius: 50%;
   color: var(--text-primary);
 }
 
@@ -52,10 +54,19 @@
   display: flex;
   align-self: end;
   align-items: center;
-  gap: 1px;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.composer-trailing .model-selector {
+  margin-right: -4px;
 }
 
 .composer-trailing .icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   color: var(--text-primary);
 }
 

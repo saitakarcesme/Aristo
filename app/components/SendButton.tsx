@@ -50,7 +50,7 @@ export function SendButton({
       title={listening ? "Stop voice input" : "Start voice input"}
       onClick={onVoice}
     >
-      <VoiceIcon size={20} strokeWidth={2} />
+      <VoiceIcon size={24} />
     </button>
   );
 }

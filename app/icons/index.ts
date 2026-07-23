@@ -15,6 +15,7 @@ export {
 } from "./ChatGPTSidebarIcons";
 export { ChevronIcon } from "./ChevronIcon";
 export { CloseIcon } from "./CloseIcon";
+export { ComposerPlusIcon } from "./ComposerPlusIcon";
 export { ComposeIcon } from "./ComposeIcon";
 export { CopyIcon } from "./CopyIcon";
 export { CpuIcon } from "./CpuIcon";

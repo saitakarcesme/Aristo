@@ -75,6 +75,7 @@
 
 .model-selector-trigger svg {
   flex: 0 0 auto;
+  margin-right: -2px;
   transition: transform 120ms ease;
 }
 

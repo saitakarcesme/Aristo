@@ -25,7 +25,7 @@ export function VoiceButton({
       disabled={!supported}
       onClick={onClick}
     >
-      <MicrophoneIcon size={20} strokeWidth={1.9} />
+      <MicrophoneIcon size={20} />
     </IconButton>
   );
 }

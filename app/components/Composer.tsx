@@ -4,7 +4,7 @@ import { useRef } from "react";
 import type { ChangeEvent, FormEvent, KeyboardEvent } from "react";
 import { useAutoResize } from "../hooks/use-auto-resize";
 import { useSpeechInput } from "../hooks/use-speech-input";
-import { PaperclipIcon } from "../icons";
+import { ComposerPlusIcon } from "../icons";
 import { ACCEPTED_TEXT_FILES, MAX_PROMPT_CHARACTERS } from "../lib/constants";
 import type {
   IntelligenceLevel,
@@ -124,7 +124,7 @@ export function Composer({
             onClick={() => fileInputRef.current?.click()}
             disabled={generating}
           >
-            <PaperclipIcon size={21} strokeWidth={1.8} />
+            <ComposerPlusIcon size={20} />
           </IconButton>
           <input
             ref={fileInputRef}

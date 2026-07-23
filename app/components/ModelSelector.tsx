@@ -85,8 +85,7 @@ export function ModelSelector({
       >
         <span>{label}</span>
         <ChevronIcon
-          size={12}
-          strokeWidth={1.8}
+          size={14}
           className={open ? "is-open" : ""}
         />
       </button>

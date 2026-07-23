@@ -1,6 +1,21 @@
-import { AudioLines } from "lucide-react";
 import type { CheapGPTIconProps } from "./icon-types";
 
-export function VoiceIcon(props: CheapGPTIconProps) {
-  return <AudioLines aria-hidden="true" focusable="false" {...props} />;
+export function VoiceIcon({
+  size = 24,
+  ...props
+}: CheapGPTIconProps) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      <path d="M10 3.1a.9.9 0 0 1 .9.9v16a.9.9 0 0 1-1.8 0V4a.9.9 0 0 1 .9-.9M15 5.6a.9.9 0 0 1 .9.9v10a.9.9 0 0 1-1.8 0v-10a.9.9 0 0 1 .9-.9M5 8.6a.9.9 0 0 1 .9.9v5a.9.9 0 0 1-1.8 0v-5a.9.9 0 0 1 .9-.9M20 9.1a.9.9 0 0 1 .9.9v4a.9.9 0 0 1-1.8 0v-4a.9.9 0 0 1 .9-.9" />
+    </svg>
+  );
 }
