@@ -1,5 +1,5 @@
 const LOCAL_OLLAMA_BRIDGE_URL =
-  "http://127.0.0.1:3002/api/ollama";
+  "http://localhost:3002/api/ollama";
 
 type LoopbackRequestInit = RequestInit & {
   targetAddressSpace?: "loopback";

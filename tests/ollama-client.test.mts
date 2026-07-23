@@ -16,6 +16,6 @@ test("local pages use their same-origin bridge", () => {
 test("hosted pages use the fixed loopback CheapGPT bridge", () => {
   assert.equal(
     resolveOllamaApiUrl("cheapgpt-rho.vercel.app"),
-    "http://127.0.0.1:3002/api/ollama",
+    "http://localhost:3002/api/ollama",
   );
 });

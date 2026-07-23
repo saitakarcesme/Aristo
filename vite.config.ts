@@ -149,9 +149,20 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
-    server: isCodexSeatbeltSandbox
-      ? { watch: { useFsEvents: false, usePolling: true } }
-      : undefined,
+    server: {
+      cors: {
+        origin: "https://cheapgpt-rho.vercel.app",
+        methods: ["GET", "HEAD", "POST", "OPTIONS"],
+        allowedHeaders: ["Content-Type"],
+        preflightContinue: true,
+      },
+      headers: {
+        "Access-Control-Allow-Private-Network": "true",
+      },
+      ...(isCodexSeatbeltSandbox
+        ? { watch: { useFsEvents: false, usePolling: true } }
+        : {}),
+    },
     plugins: [
       localTelemetry(),
       vinext(),
