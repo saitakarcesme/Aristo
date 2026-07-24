@@ -67,7 +67,7 @@ export const PLUGIN_CATALOG: readonly CatalogPlugin[] = [
   {
     id: "local-data-transfer",
     name: "Chat data transfer",
-    description: "Import ChatGPT exports and back up all CheapGPT conversations.",
+    description: "Import ChatGPT exports and back up all CheapLCL conversations.",
     category: "Data & Analytics",
     surface: "plugin",
     source: "builtin",
@@ -76,7 +76,7 @@ export const PLUGIN_CATALOG: readonly CatalogPlugin[] = [
     free: true,
     defaultInstalled: true,
     defaultEnabled: true,
-    capabilities: ["ChatGPT import", "CheapGPT backup"],
+    capabilities: ["ChatGPT import", "CheapLCL backup"],
   },
   {
     id: "skill-data-analysis",

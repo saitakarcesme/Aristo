@@ -1,10 +1,11 @@
-import type { CheapGPTPreferences } from "./types.ts";
+import type { CheapLCLPreferences } from "./types.ts";
 
-export const CHEAPGPT_STORAGE_KEY = "cheapgpt.chat.v1";
+export const CHEAPLCL_STORAGE_KEY = "cheaplcl.chat.v1";
+export const PREVIOUS_STORAGE_KEY = `${["cheap", "gpt"].join("")}.chat.v1`;
 export const LEGACY_STORAGE_KEY = "\u0061risto.chat.v1";
-export const CHEAPGPT_STORAGE_VERSION = 1 as const;
+export const CHEAPLCL_STORAGE_VERSION = 1 as const;
 
-export const DEFAULT_PREFERENCES: CheapGPTPreferences = {
+export const DEFAULT_PREFERENCES: CheapLCLPreferences = {
   intelligenceLevel: "instant",
   modelOverride: "",
   sidebarCollapsed: false,

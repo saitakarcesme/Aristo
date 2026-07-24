@@ -31,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...(metadataBase ? { metadataBase } : {}),
     title: {
-      default: "CheapGPT",
-      template: "%s · CheapGPT",
+      default: "CheapLCL",
+      template: "%s · CheapLCL",
     },
     description:
       "A private, local-first chat interface powered by every Ollama model installed on your computer.",
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     manifest: "/manifest.webmanifest",
     openGraph: {
-      title: "CheapGPT · Local AI, familiar conversation",
+      title: "CheapLCL · Local AI, familiar conversation",
       description:
         "A focused, familiar workspace for the Ollama models already on your computer.",
       type: "website",
@@ -52,13 +52,13 @@ export async function generateMetadata(): Promise<Metadata> {
           url: "/og.png",
           width: 1731,
           height: 909,
-          alt: "CheapGPT local AI conversation workspace",
+          alt: "CheapLCL local AI conversation workspace",
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: "CheapGPT · Local AI, familiar conversation",
+      title: "CheapLCL · Local AI, familiar conversation",
       description: "A focused local conversation workspace powered by Ollama.",
       images: ["/og.png"],
     },

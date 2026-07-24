@@ -108,7 +108,7 @@ export function ProjectsView({
     active: Boolean(dialog),
     containerRef: dialogRef,
     restoreFocusRef: dialogTriggerRef,
-    inertSelector: ".cheapgpt-shell",
+    inertSelector: ".cheaplcl-shell",
     onEscape: () => setDialog(null),
   });
 
@@ -570,7 +570,7 @@ export function ProjectsView({
                       value={instructions}
                       rows={6}
                       maxLength={12_000}
-                      placeholder="Tell CheapGPT how to help in this project…"
+                      placeholder="Tell CheapLCL how to help in this project…"
                       onChange={(event) => setInstructions(event.target.value)}
                     />
                   </label>

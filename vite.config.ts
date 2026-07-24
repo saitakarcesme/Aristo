@@ -38,7 +38,7 @@ function localTelemetry(): Plugin {
   let previousCpu = readCpuSnapshot();
 
   return {
-    name: "cheapgpt-local-telemetry",
+    name: "cheaplcl-local-telemetry",
     configureServer(server) {
       server.middlewares.use("/api/system-metrics", async (request, response) => {
         response.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -151,7 +151,7 @@ export default defineConfig(async () => {
   return {
     server: {
       cors: {
-        origin: "https://cheapgpt-rho.vercel.app",
+        origin: "https://cheaplcl-rho.vercel.app",
         methods: ["GET", "HEAD", "POST", "OPTIONS"],
         allowedHeaders: ["Content-Type"],
         preflightContinue: true,

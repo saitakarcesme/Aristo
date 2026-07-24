@@ -21,10 +21,10 @@ test("the same-origin route discovers every model and streams visible content", 
   assert.match(source, /TRUSTED_REMOTE_ORIGINS/);
   assert.match(source, /Access-Control-Allow-Private-Network/);
   assert.match(source, /export function OPTIONS/);
-  assert.match(viteConfig, /https:\/\/cheapgpt-rho\.vercel\.app/);
+  assert.match(viteConfig, /https:\/\/cheaplcl-rho\.vercel\.app/);
   assert.match(viteConfig, /Access-Control-Allow-Private-Network/);
   assert.match(viteConfig, /preflightContinue:\s*true/);
   assert.match(nextConfig, /allowedDevOrigins/);
-  assert.match(nextConfig, /cheapgpt-rho\.vercel\.app/);
+  assert.match(nextConfig, /cheaplcl-rho\.vercel\.app/);
   assert.doesNotMatch(source, /models\.slice\(/);
 });

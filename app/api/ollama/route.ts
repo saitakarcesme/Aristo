@@ -9,7 +9,7 @@ const OLLAMA_BACKENDS = [
 ] as const;
 
 const TRUSTED_REMOTE_ORIGINS = new Set([
-  "https://cheapgpt-rho.vercel.app",
+  "https://cheaplcl-rho.vercel.app",
 ]);
 
 type Backend = (typeof OLLAMA_BACKENDS)[number];
@@ -109,7 +109,7 @@ function validateLocalRequest(request: Request) {
     return {
       corsOrigin: null,
       rejected: securityError(
-        "Only local CheapGPT requests are allowed.",
+        "Only local CheapLCL requests are allowed.",
         403,
       ),
     } satisfies LocalRequestAccess;
@@ -121,7 +121,7 @@ function validateLocalRequest(request: Request) {
     return {
       corsOrigin: null,
       rejected: securityError(
-        "Only local CheapGPT requests are allowed.",
+        "Only local CheapLCL requests are allowed.",
         403,
       ),
     } satisfies LocalRequestAccess;
@@ -138,7 +138,7 @@ function validateLocalRequest(request: Request) {
         return {
           corsOrigin: null,
           rejected: securityError(
-            "Request host did not match CheapGPT.",
+            "Request host did not match CheapLCL.",
             403,
           ),
         } satisfies LocalRequestAccess;
@@ -147,7 +147,7 @@ function validateLocalRequest(request: Request) {
       return {
         corsOrigin: null,
         rejected: securityError(
-          "Request host did not match CheapGPT.",
+          "Request host did not match CheapLCL.",
           403,
         ),
       } satisfies LocalRequestAccess;
@@ -190,7 +190,7 @@ function validateLocalRequest(request: Request) {
       return {
         corsOrigin: null,
         rejected: securityError(
-          "Request origin did not match CheapGPT.",
+          "Request origin did not match CheapLCL.",
           403,
         ),
       } satisfies LocalRequestAccess;
@@ -198,7 +198,7 @@ function validateLocalRequest(request: Request) {
       return {
         corsOrigin: null,
         rejected: securityError(
-          "Request origin did not match CheapGPT.",
+          "Request origin did not match CheapLCL.",
           403,
         ),
       } satisfies LocalRequestAccess;
@@ -405,7 +405,7 @@ export async function POST(request: Request) {
           {
             role: "system",
             content:
-              "You are CheapGPT, a capable local assistant. Answer directly and clearly. Never reveal hidden chain-of-thought, private reasoning, scratch work, or internal analysis.",
+              "You are CheapLCL, a capable local assistant. Answer directly and clearly. Never reveal hidden chain-of-thought, private reasoning, scratch work, or internal analysis.",
           },
           ...(context ? [{ role: "system", content: context }] : []),
           ...messages,

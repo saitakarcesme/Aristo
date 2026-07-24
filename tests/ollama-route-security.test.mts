@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { GET, OPTIONS, POST } from "../app/api/ollama/route.ts";
 
-const trustedOrigin = "https://cheapgpt-rho.vercel.app";
+const trustedOrigin = "https://cheaplcl-rho.vercel.app";
 
 const chatBody = JSON.stringify({
   model: "qwen:test",
@@ -23,7 +23,7 @@ function postRequest(
 
 test("rejects non-local, cross-site, and non-JSON Ollama mutations", async () => {
   const nonLocal = await POST(
-    postRequest("https://cheapgpt.example/api/ollama", {
+    postRequest("https://cheaplcl.example/api/ollama", {
       "content-type": "application/json",
     }),
   );

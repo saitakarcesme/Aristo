@@ -168,7 +168,7 @@ export function PluginsView({
             <h1>{title}</h1>
             <p>
               {surface === "skill"
-                ? "Choose reusable local instructions for the way CheapGPT responds."
+                ? "Choose reusable local instructions for the way CheapLCL responds."
                 : "Use the local tools that are installed and ready on this device."}
             </p>
           </div>

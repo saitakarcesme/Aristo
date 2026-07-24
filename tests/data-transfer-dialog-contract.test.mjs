@@ -16,7 +16,7 @@ test("data transfer dialog is prop-driven and keyboard trapped", async () => {
   assert.match(source, /aria-modal="true"/);
   assert.match(source, /accept="\.json,\.zip,application\/json,application\/zip"/);
   assert.match(source, /applyDataTransferImport/);
-  assert.match(source, /createCheapGPTWorkspaceExportBlob/);
+  assert.match(source, /createCheapLCLWorkspaceExportBlob/);
   assert.match(source, /Confirm replace/);
   assert.match(source, /Import limitations/);
   assert.match(source, /preview\.lossWarnings/);
@@ -40,14 +40,14 @@ test("data transfer parser keeps full imports and supports native ZIP inflation"
   assert.match(source, /MAX_CHATGPT_GRAPH_DEPTH/);
   assert.match(source, /source: "chatgpt-import"/);
   assert.match(source, /extract conversations\.json/i);
-  assert.match(source, /CHEAPGPT_WORKSPACE_EXPORT_FORMAT/);
-  assert.match(source, /serializeCheapGPTWorkspace/);
+  assert.match(source, /CHEAPLCL_WORKSPACE_EXPORT_FORMAT/);
+  assert.match(source, /serializeCheapLCLWorkspace/);
   assert.match(source, /applyDataTransferImport/);
   assert.match(source, /customGpts/);
 });
 
 test("imports use a durable before-image across the two local databases", async () => {
-  const app = await readProjectFile("app/CheapGPTApp.tsx");
+  const app = await readProjectFile("app/CheapLCLApp.tsx");
   const journal = await readProjectFile("app/lib/import-journal.ts");
   const conversationsHook = await readProjectFile(
     "app/hooks/use-local-conversations.ts",

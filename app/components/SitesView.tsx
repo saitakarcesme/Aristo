@@ -70,7 +70,7 @@ const STARTER_HTML = `<!doctype html>
   <body>
     <main>
       <h1>Build something wonderful.</h1>
-      <p>Edit this HTML in CheapGPT and preview every change locally.</p>
+      <p>Edit this HTML in CheapLCL and preview every change locally.</p>
     </main>
   </body>
 </html>`;
@@ -126,7 +126,7 @@ export function SitesView({
     active: Boolean(dialog),
     containerRef: dialogRef,
     restoreFocusRef: triggerRef,
-    inertSelector: ".cheapgpt-shell",
+    inertSelector: ".cheaplcl-shell",
     onEscape: () => setDialog(null),
   });
 
@@ -511,7 +511,7 @@ export function SitesView({
                   <p className="workspace-dialog__description">
                     Interactive preview allows this site&apos;s JavaScript to
                     run and make network requests. It remains isolated from
-                    CheapGPT storage, but untrusted code may consume resources
+                    CheapLCL storage, but untrusted code may consume resources
                     or contact third parties.
                   </p>
                   <div className="workspace-dialog__actions">

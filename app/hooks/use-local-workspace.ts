@@ -52,7 +52,7 @@ import {
 } from "../lib/workspace-types";
 
 const SAVE_DEBOUNCE_MS = 250;
-const WORKSPACE_CHANNEL_NAME = "cheapgpt-workspace-v1";
+const WORKSPACE_CHANNEL_NAME = "cheaplcl-workspace-v1";
 
 type CreateProjectInput = Omit<NewProject, "id">;
 type CreateLibraryAssetInput = Omit<NewLibraryAsset, "id">;

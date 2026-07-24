@@ -13,9 +13,9 @@ test("local pages use their same-origin bridge", () => {
   }
 });
 
-test("hosted pages use the fixed loopback CheapGPT bridge", () => {
+test("hosted pages use the fixed loopback CheapLCL bridge", () => {
   assert.equal(
-    resolveOllamaApiUrl("cheapgpt-rho.vercel.app"),
+    resolveOllamaApiUrl("cheaplcl-rho.vercel.app"),
     "http://localhost:3002/api/ollama",
   );
 });

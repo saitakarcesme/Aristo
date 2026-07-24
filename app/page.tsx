@@ -1,5 +1,5 @@
-import CheapGPTApp from "./CheapGPTApp";
+import CheapLCLApp from "./CheapLCLApp";
 
 export default function Home() {
-  return <CheapGPTApp />;
+  return <CheapLCLApp />;
 }

@@ -86,7 +86,7 @@ function requestMessages(conversation: Conversation) {
   return selected.reverse();
 }
 
-export default function CheapGPTApp() {
+export default function CheapLCLApp() {
   const {
     conversations,
     activeConversation,
@@ -432,7 +432,7 @@ export default function CheapGPTApp() {
                     asset.projectId === project.id && Boolean(asset.content),
                 );
                 priorityContext.push(
-                  `You are working inside the CheapGPT project "${project.name}".`,
+                  `You are working inside the CheapLCL project "${project.name}".`,
                   project.description
                     ? `Project description:\n${project.description}`
                     : "",
@@ -682,7 +682,7 @@ export default function CheapGPTApp() {
       const pending =
         typeof navigator !== "undefined" && navigator.locks
           ? navigator.locks.request(
-              "cheapgpt-scheduled-runner",
+              "cheaplcl-scheduled-runner",
               { ifAvailable: true },
               async (lock) => {
                 if (lock) await executeDueTask();

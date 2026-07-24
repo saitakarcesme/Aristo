@@ -1,6 +1,6 @@
 import { CircleAlert } from "lucide-react";
-import type { CheapGPTIconProps } from "./icon-types";
+import type { CheapLCLIconProps } from "./icon-types";
 
-export function AlertIcon(props: CheapGPTIconProps) {
+export function AlertIcon(props: CheapLCLIconProps) {
   return <CircleAlert aria-hidden="true" focusable="false" {...props} />;
 }

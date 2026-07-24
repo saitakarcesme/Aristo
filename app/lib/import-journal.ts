@@ -2,23 +2,23 @@ import {
   saveConversationState,
 } from "./conversation-storage.ts";
 import { parsePersistedState } from "./storage.ts";
-import type { PersistedCheapGPTState } from "./types.ts";
+import type { PersistedCheapLCLState } from "./types.ts";
 import {
   parseWorkspaceData,
   saveWorkspaceData,
 } from "./workspace-storage.ts";
 import type { WorkspaceData } from "./workspace-types.ts";
 
-export const IMPORT_JOURNAL_DATABASE_NAME = "cheapgpt-import-journal";
+export const IMPORT_JOURNAL_DATABASE_NAME = "cheaplcl-import-journal";
 export const IMPORT_JOURNAL_DATABASE_VERSION = 1;
 export const IMPORT_JOURNAL_OBJECT_STORE = "journal";
 export const IMPORT_JOURNAL_KEY = "pending-import";
-export const IMPORT_JOURNAL_FALLBACK_KEY = "cheapgpt.import-journal.v1";
+export const IMPORT_JOURNAL_FALLBACK_KEY = "cheaplcl.import-journal.v1";
 
 export type DataImportJournalSnapshot = {
   version: 1;
   createdAt: number;
-  conversations: PersistedCheapGPTState;
+  conversations: PersistedCheapLCLState;
   workspace: WorkspaceData;
 };
 
@@ -29,7 +29,7 @@ export type DataImportJournalAdapter = {
 };
 
 type CrashSafeDataImportOptions = {
-  previousConversations: PersistedCheapGPTState;
+  previousConversations: PersistedCheapLCLState;
   previousWorkspace: WorkspaceData;
   applyNextWorkspace: () => Promise<void>;
   applyNextConversations: () => Promise<void>;
@@ -248,7 +248,7 @@ function browserJournalAdapter(): DataImportJournalAdapter {
 }
 
 function snapshotOf(
-  conversations: PersistedCheapGPTState,
+  conversations: PersistedCheapLCLState,
   workspace: WorkspaceData,
 ): DataImportJournalSnapshot {
   return {
@@ -304,7 +304,7 @@ export async function runCrashSafeDataImport({
       await journal.clear();
     } catch (rollbackError) {
       throw new Error(
-        "The import did not finish and automatic rollback could not be completed. Keep this tab closed and reopen CheapGPT to recover the previous snapshot.",
+        "The import did not finish and automatic rollback could not be completed. Keep this tab closed and reopen CheapLCL to recover the previous snapshot.",
         { cause: rollbackError },
       );
     }
@@ -317,7 +317,7 @@ export async function recoverDataImport(
   restoreWorkspace: (workspace: WorkspaceData) => Promise<void> =
     saveWorkspaceData,
   restoreConversations: (
-    state: PersistedCheapGPTState,
+    state: PersistedCheapLCLState,
   ) => Promise<void> = saveConversationState,
 ) {
   const pending = await journal.read();

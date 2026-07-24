@@ -226,7 +226,7 @@ export function LibraryView({
     active: Boolean(dialog),
     containerRef: dialogRef,
     restoreFocusRef: dialogTriggerRef,
-    inertSelector: ".cheapgpt-shell",
+    inertSelector: ".cheaplcl-shell",
     onEscape: () => setDialog(null),
   });
 

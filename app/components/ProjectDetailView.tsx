@@ -209,7 +209,7 @@ export function ProjectDetailView({
             <textarea
               value={instructions}
               rows={5}
-              placeholder="Tell CheapGPT how to help in this project"
+              placeholder="Tell CheapLCL how to help in this project"
               onChange={(event) => setInstructions(event.target.value)}
             />
           </label>

@@ -16,12 +16,12 @@
 - [ ] Projects create, edit, delete, open chats, attach files, apply instructions,
       and respect project-only memory.
 - [ ] Scheduled tasks create, edit, toggle, delete, run now, create conversations,
-      and record success/failure history while CheapGPT is open.
+      and record success/failure history while CheapLCL is open.
 - [ ] Every listed plugin opens a working local feature; local skills install
       and enable correctly. No unavailable connector cards are shown.
 - [ ] Sites create, edit, search, sandbox-preview, download, and delete local
       HTML.
-- [ ] CheapGPT JSON export round-trips. ChatGPT JSON and ZIP imports clearly
+- [ ] CheapLCL JSON export round-trips. ChatGPT JSON and ZIP imports clearly
       disclose that only the visible text path is expected to transfer.
 - [ ] Desktop and mobile layouts match the measured geometry.
 - [ ] Dialog focus traps, Escape handling, reduced motion, and keyboard

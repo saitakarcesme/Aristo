@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CHEAPGPT_STORAGE_VERSION, DEFAULT_PREFERENCES } from "../lib/constants";
+import { CHEAPLCL_STORAGE_VERSION, DEFAULT_PREFERENCES } from "../lib/constants";
 import {
   loadConversationState,
   saveConversationState,
@@ -9,10 +9,10 @@ import {
 import { sortConversations, upsertConversation } from "../lib/conversation";
 import { recoverInterruptedDataImport } from "../lib/import-journal";
 import type {
-  CheapGPTPreferences,
+  CheapLCLPreferences,
   Conversation,
   IntelligenceLevel,
-  PersistedCheapGPTState,
+  PersistedCheapLCLState,
 } from "../lib/types";
 import type { AppSection } from "../lib/workspace-types";
 
@@ -56,13 +56,13 @@ export function useLocalConversations() {
     null,
   );
   const [preferences, setPreferences] =
-    useState<CheapGPTPreferences>(DEFAULT_PREFERENCES);
+    useState<CheapLCLPreferences>(DEFAULT_PREFERENCES);
   const [activeView, setActiveView] = useState<AppView>("chat");
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
   const [storageError, setStorageError] = useState("");
-  const latestStateRef = useRef<PersistedCheapGPTState>({
-    version: CHEAPGPT_STORAGE_VERSION,
+  const latestStateRef = useRef<PersistedCheapLCLState>({
+    version: CHEAPLCL_STORAGE_VERSION,
     activeConversationId: null,
     conversations: [],
     preferences: DEFAULT_PREFERENCES,
@@ -101,7 +101,7 @@ export function useLocalConversations() {
         );
         setActiveConversationId(restoredActiveId);
         latestStateRef.current = {
-          version: CHEAPGPT_STORAGE_VERSION,
+          version: CHEAPLCL_STORAGE_VERSION,
           activeConversationId: restoredActiveId,
           conversations: restoredConversations,
           preferences: restored.preferences,
@@ -122,8 +122,8 @@ export function useLocalConversations() {
 
   useEffect(() => {
     if (!hydrated) return;
-    const state: PersistedCheapGPTState = {
-      version: CHEAPGPT_STORAGE_VERSION,
+    const state: PersistedCheapLCLState = {
+      version: CHEAPLCL_STORAGE_VERSION,
       activeConversationId,
       conversations,
       preferences,
@@ -317,7 +317,7 @@ export function useLocalConversations() {
         mode === "replace"
           ? restoredActiveConversationId ?? null
           : previousState.activeConversationId;
-      const nextState: PersistedCheapGPTState = {
+      const nextState: PersistedCheapLCLState = {
         ...previousState,
         activeConversationId: nextActiveConversationId,
         conversations: nextConversations,

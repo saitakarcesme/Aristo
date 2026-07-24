@@ -3,8 +3,8 @@
     --header-height: 52px;
   }
 
-  .cheapgpt-shell,
-  .cheapgpt-shell.is-sidebar-collapsed {
+  .cheaplcl-shell,
+  .cheaplcl-shell.is-sidebar-collapsed {
     grid-template-columns: minmax(0, 1fr);
   }
 

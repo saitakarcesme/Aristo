@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  CHEAPGPT_STORAGE_KEY,
+  CHEAPLCL_STORAGE_KEY,
   LEGACY_STORAGE_KEY,
 } from "../app/lib/constants.ts";
 import { createConversation, createUserMessage } from "../app/lib/conversation.ts";
@@ -45,7 +45,7 @@ test("round-trips local conversations and preferences", () => {
     },
   };
   assert.equal(savePersistedState(storage, state), true);
-  assert.ok(values.has(CHEAPGPT_STORAGE_KEY));
+  assert.ok(values.has(CHEAPLCL_STORAGE_KEY));
   assert.deepEqual(loadPersistedState(storage), state);
 });
 
@@ -73,7 +73,7 @@ test("migrates the previous storage namespace exactly once", () => {
   values.set(LEGACY_STORAGE_KEY, JSON.stringify(legacyState));
 
   assert.deepEqual(loadPersistedState(storage), migratedState);
-  assert.equal(values.get(CHEAPGPT_STORAGE_KEY), JSON.stringify(migratedState));
+  assert.equal(values.get(CHEAPLCL_STORAGE_KEY), JSON.stringify(migratedState));
   assert.equal(values.has(LEGACY_STORAGE_KEY), false);
 
   values.set(LEGACY_STORAGE_KEY, JSON.stringify(emptyPersistedState()));

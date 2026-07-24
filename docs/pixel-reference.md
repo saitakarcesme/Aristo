@@ -20,9 +20,9 @@ Observed reference geometry:
 - Profile inner content: capped at 1120 px with compact 72 px identity avatar,
   26 px name, and a 100 px token-summary row.
 
-CheapGPT mirrors the reference navigation density for New chat, Library,
+CheapLCL mirrors the reference navigation density for New chat, Library,
 Projects, Scheduled, Plugins, More, recents, collapse, and profile while
-retaining its own CheapGPT name, local model controls, disclaimer, and local
+retaining its own CheapLCL name, local model controls, disclaimer, and local
 identity. The product name has no leading logo, and assistant replies have no
 leading assistant logo.
 

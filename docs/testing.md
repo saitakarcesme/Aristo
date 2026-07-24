@@ -1,6 +1,6 @@
 # Testing
 
-CheapGPT has four verification layers.
+CheapLCL has four verification layers.
 
 1. `npm run typecheck` validates strict TypeScript contracts.
 2. `npm run test:unit` covers conversation and workspace storage, search,
@@ -31,13 +31,13 @@ real browser flows:
    reply, and Sites HTML CRUD/preview/download.
 5. Create, edit, disable, re-enable, run, and delete a Scheduled task. Confirm
    its conversation and run history. Scheduled execution must be tested with
-   CheapGPT open because there is no background operating-system service.
+   CheapLCL open because there is no background operating-system service.
 6. Open every listed plugin and install/enable local skills. Confirm the catalog
    contains no unavailable or simulated external connector.
-7. Round-trip a full CheapGPT workspace backup in merge and replace modes.
+7. Round-trip a full CheapLCL workspace backup in merge and replace modes.
    Confirm chats, Library/Sites assets, projects, schedules and run history,
    plugin state, and custom GPTs survive, including colliding cross-record IDs.
-   Inspect older CheapGPT chat-only exports and ChatGPT JSON/ZIP imports; confirm
+   Inspect older CheapLCL chat-only exports and ChatGPT JSON/ZIP imports; confirm
    chat-only replace leaves workspace data intact and the visible-text
    limitation is shown.
 8. Verify dialog focus trapping, Escape behavior, sidebar collapse, reduced

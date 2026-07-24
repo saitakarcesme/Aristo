@@ -151,8 +151,8 @@ export function Composer({
             value={value}
             rows={1}
             maxLength={MAX_PROMPT_CHARACTERS}
-            placeholder="Ask CheapGPT"
-            aria-label="Chat with CheapGPT"
+            placeholder="Ask CheapLCL"
+            aria-label="Chat with CheapLCL"
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
           />

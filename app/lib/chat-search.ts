@@ -28,7 +28,7 @@ function messageSnippet(
   );
   if (matchIndex < 0) return "";
 
-  const prefix = role === "user" ? "You: " : "CheapGPT: ";
+  const prefix = role === "user" ? "You: " : "CheapLCL: ";
   const radius = 54;
   const start = Math.max(0, matchIndex - radius);
   const end = Math.min(

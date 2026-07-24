@@ -5,7 +5,7 @@ import { readProjectFile } from "./helpers/source-tree.mjs";
 test("active chat header exposes real share, rename, and delete actions", async () => {
   const [header, app, share, css] = await Promise.all([
     readProjectFile("app/components/Header.tsx"),
-    readProjectFile("app/CheapGPTApp.tsx"),
+    readProjectFile("app/CheapLCLApp.tsx"),
     readProjectFile("app/lib/share.ts"),
     readProjectFile("app/styles/header.css"),
   ]);

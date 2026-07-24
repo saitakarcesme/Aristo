@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { readProjectFile } from "./helpers/source-tree.mjs";
 
-test("social metadata matches the generated CheapGPT image dimensions", async () => {
+test("social metadata matches the generated CheapLCL image dimensions", async () => {
   const [image, layout] = await Promise.all([
     readFile(new URL("../public/og.png", import.meta.url)),
     readProjectFile("app/layout.tsx"),

@@ -16,7 +16,7 @@ The intelligence menu maps its five levels to:
 | Extra High | `qwen3.5:27b` |
 | Pro | `qwen3.6:27b` |
 
-If a preferred model is missing, CheapGPT walks the nearby tier mappings and
+If a preferred model is missing, CheapLCL walks the nearby tier mappings and
 then falls back to the first discovered model. Choosing a specific model in the
 full Ollama list sets a direct override.
 
@@ -24,11 +24,11 @@ The browser posts generation to same-origin `POST /api/ollama`; the route
 forwards a streaming `POST /api/chat` request to Ollama. The application sends
 the bounded visible user/assistant transcript, text attachments, applicable
 project description/instructions/text files, and enabled skill instructions.
-Scheduled tasks use the same generation path while CheapGPT is open. An
+Scheduled tasks use the same generation path while CheapLCL is open. An
 AbortController stops the upstream request when the user presses stop or opens
 a new chat.
 
-If the model emits a `thinking` field, CheapGPT ignores it. If the model embeds
+If the model emits a `thinking` field, CheapLCL ignores it. If the model embeds
 reasoning inside `<think>` or `<thinking>` tags, a stateful filter removes the
 block even when tags are split across network chunks.
 

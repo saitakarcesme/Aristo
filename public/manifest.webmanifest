@@ -1,6 +1,6 @@
 {
-  "name": "CheapGPT",
-  "short_name": "CheapGPT",
+  "name": "CheapLCL",
+  "short_name": "CheapLCL",
   "description": "A private local conversation workspace powered by Ollama.",
   "start_url": "/",
   "display": "standalone",

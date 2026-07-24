@@ -513,7 +513,7 @@ export function reconcileInterruptedRuns(
       status: "cancelled" as const,
       finishedAt: now,
       updatedAt: now,
-      error: "The previous CheapGPT session ended before this run completed.",
+      error: "The previous CheapLCL session ended before this run completed.",
     };
   });
   return changed ? { ...data, runs } : data;

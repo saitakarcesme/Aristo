@@ -1,4 +1,4 @@
-.cheapgpt-shell {
+.cheaplcl-shell {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   width: 100%;
@@ -8,7 +8,7 @@
   transition: grid-template-columns 180ms ease;
 }
 
-.cheapgpt-shell.is-sidebar-collapsed {
+.cheaplcl-shell.is-sidebar-collapsed {
   grid-template-columns: var(--sidebar-collapsed-width) minmax(0, 1fr);
 }
 

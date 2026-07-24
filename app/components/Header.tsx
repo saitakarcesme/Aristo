@@ -116,7 +116,7 @@ export function Header({
           <MenuIcon size={22} strokeWidth={1.8} />
         </button>
         <span className="header-brand-mobile" aria-hidden="true">
-          CheapGPT
+          CheapLCL
         </span>
 
         {conversation ? (

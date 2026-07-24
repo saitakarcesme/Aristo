@@ -12,10 +12,10 @@ test("brand and assistant responses render without leading monogram logos", asyn
     readProjectFile("app/styles/responsive.css"),
   ]);
 
-  assert.match(brand, />CheapGPT</);
+  assert.match(brand, />CheapLCL</);
   assert.doesNotMatch(brand, /className="[^"]*mark|>\s*A\s*</);
   assert.doesNotMatch(assistant, /assistant-mark|>\s*A\s*</);
-  assert.doesNotMatch(sidebar, /\.(?:cheapgpt|assistant)-mark/);
+  assert.doesNotMatch(sidebar, /\.(?:cheaplcl|assistant)-mark/);
   assert.doesNotMatch(messages, /\.assistant-mark/);
   assert.match(messages, /\.assistant-turn\s*\{\s*display:\s*block;/s);
   assert.doesNotMatch(

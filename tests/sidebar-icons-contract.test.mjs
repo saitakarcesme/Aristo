@@ -54,7 +54,7 @@ test("sidebar icon boxes and profile geometry stay aligned with the reference", 
   assert.doesNotMatch(responsiveStyles, /Sait Akarçeşme · Local/);
   assert.match(responsiveStyles, /Sait Akarçeşme · Pro/);
 
-  assert.match(brand, /<span className="brand-product">CheapGPT<\/span>/);
+  assert.match(brand, /<span className="brand-product">CheapLCL<\/span>/);
   assert.match(brand, /<span className="brand-plan">Pro<\/span>/);
   assert.match(styles, /\.sidebar-brand-row\s*\{[\s\S]*?padding:\s*0 23px 0 8px/);
   assert.match(styles, /\.brand\s*\{[\s\S]*?padding:\s*0 10px/);

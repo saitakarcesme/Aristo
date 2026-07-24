@@ -1,9 +1,9 @@
-import type { CheapGPTIconProps } from "./icon-types";
+import type { CheapLCLIconProps } from "./icon-types";
 
 export function MicrophoneIcon({
   size = 20,
   ...props
-}: CheapGPTIconProps) {
+}: CheapLCLIconProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

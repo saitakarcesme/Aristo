@@ -4,8 +4,8 @@ import { deflateRawSync } from "node:zlib";
 import {
   applyDataTransferImport,
   applyConversationImport,
-  createCheapGPTExportBlob,
-  createCheapGPTWorkspaceExportBlob,
+  createCheapLCLExportBlob,
+  createCheapLCLWorkspaceExportBlob,
   extractConversationsJsonFromZip,
   inspectConversationTransferFile,
   MAX_TRANSFER_FILE_BYTES,
@@ -13,8 +13,8 @@ import {
   MAX_ZIP_ENTRY_BYTES,
   parseChatGPTConversations,
   previewConversationTransfer,
-  serializeCheapGPTConversations,
-  serializeCheapGPTWorkspace,
+  serializeCheapLCLConversations,
+  serializeCheapLCLWorkspace,
 } from "../app/lib/data-transfer.ts";
 import type { Conversation } from "../app/lib/types.ts";
 import {
@@ -374,7 +374,7 @@ test("falls back to the latest leaf when current_node is unavailable", () => {
   );
 });
 
-test("CheapGPT export round-trips without the legacy conversation/message caps", async () => {
+test("CheapLCL export round-trips without the legacy conversation/message caps", async () => {
   const conversations = Array.from({ length: 101 }, (_, index) =>
     localConversation(
       `chat-${index}`,
@@ -387,9 +387,9 @@ test("CheapGPT export round-trips without the legacy conversation/message caps",
     projectId: "project-one",
     source: "scheduled",
   };
-  const serialized = serializeCheapGPTConversations(conversations, 123);
+  const serialized = serializeCheapLCLConversations(conversations, 123);
   const preview = previewConversationTransfer(JSON.parse(serialized));
-  assert.equal(preview.source, "cheapgpt");
+  assert.equal(preview.source, "cheaplcl");
   assert.equal(preview.conversationCount, 101);
   assert.equal(preview.messageCount, 601);
   assert.equal(preview.conversations[0]?.messages.length, 501);
@@ -397,7 +397,7 @@ test("CheapGPT export round-trips without the legacy conversation/message caps",
   assert.equal(preview.conversations[0]?.source, "scheduled");
   assert.match(preview.lossWarnings.join(" "), /project or custom GPT link/i);
 
-  const blob = createCheapGPTExportBlob(conversations, 123);
+  const blob = createCheapLCLExportBlob(conversations, 123);
   assert.equal(blob.type, "application/json;charset=utf-8");
   assert.equal((await blob.text()).includes('"exportedAt": 123'), true);
 });
@@ -416,7 +416,7 @@ test("versioned workspace backups include every local workspace surface", async 
     ...conversation,
     accessToken: "conversation-secret-must-not-export",
   } as Conversation;
-  const serialized = serializeCheapGPTWorkspace(
+  const serialized = serializeCheapLCLWorkspace(
     [unsafeConversation],
     unsafeWorkspace,
     456,
@@ -434,14 +434,14 @@ test("versioned workspace backups include every local workspace surface", async 
       exportedAt: parsed.exportedAt,
     },
     {
-      format: "cheapgpt-workspace",
+      format: "cheaplcl-workspace",
       version: 2,
       exportedAt: 456,
     },
   );
 
   const preview = previewConversationTransfer(JSON.parse(serialized));
-  assert.equal(preview.source, "cheapgpt");
+  assert.equal(preview.source, "cheaplcl");
   assert.equal(preview.includesWorkspace, true);
   assert.equal(preview.conversationCount, 1);
   assert.equal(preview.projectCount, 1);
@@ -452,7 +452,7 @@ test("versioned workspace backups include every local workspace surface", async 
   assert.equal(preview.customGptCount, 1);
   assert.deepEqual(preview.workspace, parseWorkspaceData(workspace));
 
-  const blob = createCheapGPTWorkspaceExportBlob(
+  const blob = createCheapLCLWorkspaceExportBlob(
     [conversation],
     workspace,
     456,
@@ -461,14 +461,14 @@ test("versioned workspace backups include every local workspace surface", async 
   assert.equal((await blob.text()).includes('"customGpts"'), true);
 });
 
-test("legacy CheapGPT chat backups remain importable without clearing workspace", () => {
+test("legacy CheapLCL chat backups remain importable without clearing workspace", () => {
   const legacy = JSON.parse(
-    serializeCheapGPTConversations([localConversation("legacy")], 123),
+    serializeCheapLCLConversations([localConversation("legacy")], 123),
   );
   const preview = previewConversationTransfer(legacy);
   assert.equal(preview.includesWorkspace, false);
   assert.equal(preview.workspace, null);
-  assert.match(preview.warnings[0] ?? "", /chat-only CheapGPT export/i);
+  assert.match(preview.warnings[0] ?? "", /chat-only CheapLCL export/i);
 
   const currentWorkspace = workspaceFixture("current");
   const result = applyDataTransferImport(
@@ -492,7 +492,7 @@ test("chat-only imports cannot retain project or custom GPT relations", () => {
     customGptId: "current-gpt",
   };
   const preview = previewConversationTransfer(
-    JSON.parse(serializeCheapGPTConversations([linked], 123)),
+    JSON.parse(serializeCheapLCLConversations([linked], 123)),
   );
   assert.equal(preview.conversations[0]?.projectId, undefined);
   assert.equal(preview.conversations[0]?.customGptId, undefined);
@@ -515,7 +515,7 @@ test("workspace preview reports records and references removed by sanitization",
     },
   };
   const preview = previewConversationTransfer({
-    format: "cheapgpt-workspace",
+    format: "cheaplcl-workspace",
     version: 2,
     exportedAt: 1,
     conversations: [localConversation("backup-chat")],
@@ -547,7 +547,7 @@ test("workspace merge remaps cross-record IDs while retaining current plugin cho
   };
   const preview = previewConversationTransfer(
     JSON.parse(
-      serializeCheapGPTWorkspace(
+      serializeCheapLCLWorkspace(
         [incomingConversation],
         incomingWorkspace,
         789,
@@ -617,7 +617,7 @@ test("workspace replace swaps the complete sanitized workspace snapshot", () => 
   };
   const preview = previewConversationTransfer(
     JSON.parse(
-      serializeCheapGPTWorkspace(
+      serializeCheapLCLWorkspace(
         [incomingConversation],
         incomingWorkspace,
         789,
@@ -638,11 +638,11 @@ test("workspace replace swaps the complete sanitized workspace snapshot", () => 
   assert.equal(result.conversations[0]?.projectId, "incoming-project");
 });
 
-test("unsupported CheapGPT backup versions fail explicitly", () => {
+test("unsupported CheapLCL backup versions fail explicitly", () => {
   assert.throws(
     () =>
       previewConversationTransfer({
-        format: "cheapgpt-workspace",
+        format: "cheaplcl-workspace",
         version: 999,
         conversations: [],
         workspace: emptyWorkspaceData(),

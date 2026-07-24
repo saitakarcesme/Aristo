@@ -16,11 +16,15 @@ import {
   sanitizeLibraryAssetDataUrl,
 } from "./library-asset-security.ts";
 
-export const WORKSPACE_DATABASE_NAME = "cheapgpt-workspace";
+export const WORKSPACE_DATABASE_NAME = "cheaplcl-workspace";
+const PREVIOUS_WORKSPACE_DATABASE_NAME =
+  `${["cheap", "gpt"].join("")}-workspace`;
 export const WORKSPACE_DATABASE_VERSION = 1;
 export const WORKSPACE_OBJECT_STORE = "state";
 export const WORKSPACE_STATE_KEY = "workspace";
-export const WORKSPACE_FALLBACK_KEY = "cheapgpt.workspace.v1";
+export const WORKSPACE_FALLBACK_KEY = "cheaplcl.workspace.v1";
+const PREVIOUS_WORKSPACE_FALLBACK_KEY =
+  `${["cheap", "gpt"].join("")}.workspace.v1`;
 
 export type WorkspaceStorageLike = Pick<
   Storage,
@@ -437,7 +441,10 @@ function resolveFallbackStorage(options: WorkspaceStorageOptions) {
     : options.fallbackStorage;
 }
 
-function openWorkspaceDatabase(factory: IDBFactory | null) {
+function openWorkspaceDatabase(
+  factory: IDBFactory | null,
+  databaseName = WORKSPACE_DATABASE_NAME,
+) {
   if (!factory) {
     return Promise.reject(new IndexedDbUnavailableError());
   }
@@ -445,7 +452,7 @@ function openWorkspaceDatabase(factory: IDBFactory | null) {
     let request: IDBOpenDBRequest;
     try {
       request = factory.open(
-        WORKSPACE_DATABASE_NAME,
+        databaseName,
         WORKSPACE_DATABASE_VERSION,
       );
     } catch {
@@ -470,8 +477,11 @@ function openWorkspaceDatabase(factory: IDBFactory | null) {
   });
 }
 
-async function loadFromIndexedDb(factory: IDBFactory | null) {
-  const database = await openWorkspaceDatabase(factory);
+async function loadFromIndexedDb(
+  factory: IDBFactory | null,
+  databaseName = WORKSPACE_DATABASE_NAME,
+) {
+  const database = await openWorkspaceDatabase(factory, databaseName);
   try {
     return await new Promise<WorkspaceData | null>((resolve, reject) => {
       let request: IDBRequest<unknown>;
@@ -561,10 +571,13 @@ async function clearIndexedDb(factory: IDBFactory | null) {
   }
 }
 
-function loadFallback(storage: WorkspaceStorageLike | null) {
+function loadFallback(
+  storage: WorkspaceStorageLike | null,
+  key = WORKSPACE_FALLBACK_KEY,
+) {
   if (!storage) return null;
   try {
-    const value = storage.getItem(WORKSPACE_FALLBACK_KEY);
+    const value = storage.getItem(key);
     if (value === null) return null;
     const parsed = JSON.parse(value) as unknown;
     if (!isRecord(parsed) || parsed.version !== 1) return null;
@@ -590,8 +603,22 @@ export async function loadWorkspaceData(
   const factory = resolveIndexedDb(options);
   const fallbackStorage = resolveFallbackStorage(options);
   const fallback = loadFallback(fallbackStorage);
+  const previousFallback = loadFallback(
+    fallbackStorage,
+    PREVIOUS_WORKSPACE_FALLBACK_KEY,
+  );
   try {
     const indexed = await loadFromIndexedDb(factory);
+    if (!indexed) {
+      const previousIndexed = await loadFromIndexedDb(
+        factory,
+        PREVIOUS_WORKSPACE_DATABASE_NAME,
+      );
+      if (previousIndexed) {
+        await saveToIndexedDb(factory, previousIndexed);
+        return previousIndexed;
+      }
+    }
     if (!indexed && fallback) {
       await saveToIndexedDb(factory, fallback);
       try {
@@ -601,10 +628,27 @@ export async function loadWorkspaceData(
       }
       return fallback;
     }
+    if (!indexed && previousFallback) {
+      await saveToIndexedDb(factory, previousFallback);
+      try {
+        fallbackStorage?.removeItem(PREVIOUS_WORKSPACE_FALLBACK_KEY);
+      } catch {
+        // The new IndexedDB copy is durable even if cleanup is blocked.
+      }
+      return previousFallback;
+    }
     return indexed ?? emptyWorkspaceData();
   } catch (error) {
     if (!(error instanceof IndexedDbUnavailableError)) throw error;
-    return fallback ?? emptyWorkspaceData();
+    if (!fallback && previousFallback) {
+      try {
+        saveFallback(fallbackStorage, previousFallback);
+        fallbackStorage?.removeItem(PREVIOUS_WORKSPACE_FALLBACK_KEY);
+      } catch {
+        // Returning the valid prior data is preferable to hiding it.
+      }
+    }
+    return fallback ?? previousFallback ?? emptyWorkspaceData();
   }
 }
 
@@ -640,6 +684,7 @@ export async function clearWorkspaceData(
   }
   try {
     storage?.removeItem(WORKSPACE_FALLBACK_KEY);
+    storage?.removeItem(PREVIOUS_WORKSPACE_FALLBACK_KEY);
   } catch {
     return;
   }

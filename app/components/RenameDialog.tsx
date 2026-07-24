@@ -26,7 +26,7 @@ export function RenameDialog({
     containerRef: dialogRef,
     initialFocusRef: inputRef,
     restoreFocusRef,
-    inertSelector: ".cheapgpt-shell",
+    inertSelector: ".cheaplcl-shell",
     onEscape: onCancel,
   });
 

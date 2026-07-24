@@ -8,7 +8,7 @@ test("core chat controls retain accessible names and keyboard affordances", asyn
     .join("\n");
   for (const label of [
     'aria-label="New chat"',
-    'aria-label="Chat with CheapGPT"',
+    'aria-label="Chat with CheapLCL"',
     'aria-label="Open sidebar"',
     'aria-label="Send prompt"',
     'aria-label="Stop generating"',

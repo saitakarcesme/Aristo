@@ -1,5 +1,5 @@
-import CheapGPTApp from "../CheapGPTApp";
+import CheapLCLApp from "../CheapLCLApp";
 
-export default function CheapGPTRoute() {
-  return <CheapGPTApp />;
+export default function CheapLCLRoute() {
+  return <CheapLCLApp />;
 }

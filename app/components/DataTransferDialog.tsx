@@ -12,7 +12,7 @@ import { useFocusTrap } from "../hooks/use-focus-trap";
 import { CloseIcon } from "../icons";
 import {
   applyDataTransferImport,
-  createCheapGPTWorkspaceExportBlob,
+  createCheapLCLWorkspaceExportBlob,
   inspectConversationTransferFile,
   type DataTransferPreview,
   type ImportMode,
@@ -43,7 +43,7 @@ type DataTransferDialogProps = {
 };
 
 function exportFilename() {
-  return `cheapgpt-backup-${new Date()
+  return `cheaplcl-backup-${new Date()
     .toISOString()
     .slice(0, 10)}.json`;
 }
@@ -82,7 +82,7 @@ export function DataTransferDialog({
     containerRef: dialogRef,
     initialFocusRef: selectButtonRef,
     restoreFocusRef,
-    inertSelector: ".cheapgpt-shell",
+    inertSelector: ".cheaplcl-shell",
     onEscape: onClose,
   });
 
@@ -177,7 +177,7 @@ export function DataTransferDialog({
 
   const downloadExport = () => {
     try {
-      const blob = createCheapGPTWorkspaceExportBlob(
+      const blob = createCheapLCLWorkspaceExportBlob(
         conversations,
         workspace,
       );
@@ -218,7 +218,7 @@ export function DataTransferDialog({
           <div>
             <h2 id="data-transfer-title">Data controls</h2>
             <p id="data-transfer-description">
-              Import ChatGPT chats or back up the complete CheapGPT workspace.
+              Import ChatGPT chats or back up the complete CheapLCL workspace.
             </p>
           </div>
           <button
@@ -237,7 +237,7 @@ export function DataTransferDialog({
         >
           <h3 id="import-conversations-title">Import data</h3>
           <p>
-            Select a CheapGPT workspace backup, an older CheapGPT chat export,
+            Select a CheapLCL workspace backup, an older CheapLCL chat export,
             ChatGPT conversations.json, or the ChatGPT export ZIP. If ZIP
             unpacking is unavailable, extract conversations.json and select it
             directly.
@@ -310,7 +310,7 @@ export function DataTransferDialog({
               <dl className="data-transfer-preview" aria-label="Import preview">
                 <div>
                   <dt>Source</dt>
-                  <dd>{preview.source === "chatgpt" ? "ChatGPT" : "CheapGPT"}</dd>
+                  <dd>{preview.source === "chatgpt" ? "ChatGPT" : "CheapLCL"}</dd>
                 </div>
                 <div>
                   <dt>Chats</dt>
@@ -379,7 +379,7 @@ export function DataTransferDialog({
             <div className="data-transfer-confirm" role="alert">
               <p>
                 {preview?.includesWorkspace
-                  ? "This replaces the complete local CheapGPT workspace, including chats, files, projects, schedules, plugin settings, and custom GPTs."
+                  ? "This replaces the complete local CheapLCL workspace, including chats, files, projects, schedules, plugin settings, and custom GPTs."
                   : "This file contains chats only. It replaces every current local chat, while workspace items remain unchanged."}{" "}
                 Export a backup first if you may need to restore the current
                 data.
@@ -457,7 +457,7 @@ export function DataTransferDialog({
           aria-labelledby="export-conversations-title"
         >
           <div>
-            <h3 id="export-conversations-title">Export CheapGPT data</h3>
+            <h3 id="export-conversations-title">Export CheapLCL data</h3>
             <p>
               Download a versioned JSON backup containing chats, Library items,
               projects, schedules and run history, plugin settings, sites, and

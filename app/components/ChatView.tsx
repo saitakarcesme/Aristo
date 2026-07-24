@@ -110,7 +110,7 @@ export function ChatView({
           onRefreshModels={onRefreshModels}
           onVoiceUnavailable={onVoiceUnavailable}
         />
-        <p className="disclaimer">CheapGPT can make mistakes. Check important info.</p>
+        <p className="disclaimer">CheapLCL can make mistakes. Check important info.</p>
       </div>
     </main>
   );

@@ -61,7 +61,7 @@ test("chat search is case and diacritic insensitive", () => {
 test("chat search includes visible message content and a useful snippet", () => {
   const [result] = searchConversations(conversations, "3090");
   assert.equal(result?.conversation.id, "chat-model");
-  assert.match(result?.snippet ?? "", /^CheapGPT: .*RTX 3090/);
+  assert.match(result?.snippet ?? "", /^CheapLCL: .*RTX 3090/);
   assert.deepEqual(
     searchConversations(conversations, "").map(
       (result) => result.conversation.id,

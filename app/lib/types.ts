@@ -111,15 +111,15 @@ export type OllamaStreamFrame =
   | StreamDoneFrame
   | StreamErrorFrame;
 
-export type CheapGPTPreferences = {
+export type CheapLCLPreferences = {
   intelligenceLevel: IntelligenceLevel;
   modelOverride: string;
   sidebarCollapsed: boolean;
 };
 
-export type PersistedCheapGPTState = {
+export type PersistedCheapLCLState = {
   version: 1;
   activeConversationId: string | null;
   conversations: Conversation[];
-  preferences: CheapGPTPreferences;
+  preferences: CheapLCLPreferences;
 };

@@ -30,8 +30,8 @@ test("Library items expose an accessible preview, editor, and chat callback", as
   assert.match(source, /useFocusTrap/);
 });
 
-test("CheapGPT attaches readable Library items before returning to chat", async () => {
-  const source = await readProjectFile("app/CheapGPTApp.tsx");
+test("CheapLCL attaches readable Library items before returning to chat", async () => {
+  const source = await readProjectFile("app/CheapLCLApp.tsx");
 
   assert.match(source, /libraryAssetToTextAttachment\(asset,\s*attachments\)/);
   assert.match(source, /setAttachments\(\(current\) => \[\.\.\.current,\s*result\.attachment\]\)/);

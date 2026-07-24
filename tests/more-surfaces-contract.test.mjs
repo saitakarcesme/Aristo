@@ -6,7 +6,7 @@ test("More menu destinations keep distinct local routes and views", async () => 
   const [routing, sidebar, app] = await Promise.all([
     readProjectFile("app/hooks/use-local-conversations.ts"),
     readProjectFile("app/components/Sidebar.tsx"),
-    readProjectFile("app/CheapGPTApp.tsx"),
+    readProjectFile("app/CheapLCLApp.tsx"),
   ]);
 
   assert.match(routing, /pathname === "\/images"\) return "images"/);
@@ -26,7 +26,7 @@ test("More menu destinations keep distinct local routes and views", async () => 
 test("Images is a focused but complete local image library", async () => {
   const [library, app] = await Promise.all([
     readProjectFile("app/components/LibraryView.tsx"),
-    readProjectFile("app/CheapGPTApp.tsx"),
+    readProjectFile("app/CheapLCLApp.tsx"),
   ]);
 
   assert.match(library, /initialFilter\?: LibraryFilter/);
@@ -47,7 +47,7 @@ test("GPTs has persistent custom assistants while Plugins keeps skill presets", 
   const [gpts, plugins, app] = await Promise.all([
     readProjectFile("app/components/GPTsView.tsx"),
     readProjectFile("app/components/PluginsView.tsx"),
-    readProjectFile("app/CheapGPTApp.tsx"),
+    readProjectFile("app/CheapLCLApp.tsx"),
   ]);
 
   assert.match(plugins, /initialSurface\?: PluginSurface/);

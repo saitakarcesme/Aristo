@@ -40,7 +40,7 @@ type Conversation = {
 The conversation envelope is:
 
 ```ts
-type PersistedCheapGPTState = {
+type PersistedCheapLCLState = {
   version: 1;
   activeConversationId: string | null;
   conversations: Conversation[];
@@ -80,9 +80,9 @@ is never part of this model and therefore never reaches browser storage.
 Workspace hydration removes broken references, deduplicates run occurrences,
 and reconciles stale interrupted runs.
 
-Portable full backups use the `cheapgpt-workspace` format at version 2. They
+Portable full backups use the `cheaplcl-workspace` format at version 2. They
 contain sanitized conversations plus the complete version-1 workspace
-envelope. Imports continue to accept the older `cheapgpt-conversations`
+envelope. Imports continue to accept the older `cheaplcl-conversations`
 version-1 format. Merge imports remap colliding IDs together with their
 cross-record references; replace imports clear workspace data only when the
 selected file is a full workspace backup.

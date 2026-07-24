@@ -40,7 +40,7 @@ test("custom GPT dialogs and menus retain keyboard and modal semantics", async (
 });
 
 test("using a custom GPT starts a chat and injects its system instructions", async () => {
-  const appSource = await readProjectFile("app/CheapGPTApp.tsx");
+  const appSource = await readProjectFile("app/CheapLCLApp.tsx");
   assert.ok(appSource.includes("<GPTsView"));
   assert.ok(appSource.includes("startCustomGptChat"));
   assert.ok(appSource.includes("customGptId: pendingCustomGptId"));

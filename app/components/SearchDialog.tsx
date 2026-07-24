@@ -46,7 +46,7 @@ export function SearchDialog({
     active: open,
     containerRef: dialogRef,
     initialFocusRef: inputRef,
-    inertSelector: ".cheapgpt-shell",
+    inertSelector: ".cheaplcl-shell",
     onEscape: onClose,
   });
 

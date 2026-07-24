@@ -21,11 +21,11 @@ test("ScheduledView exposes complete task editing and run history callbacks", as
   assert.match(component, /Time zone/);
   assert.match(
     component,
-    /Create one-time or recurring prompts\. They run while CheapGPT is\s+open\./,
+    /Create one-time or recurring prompts\. They run while CheapLCL is\s+open\./,
   );
   assert.match(
     component,
-    /Run automatically while CheapGPT is open\./,
+    /Run automatically while CheapLCL is open\./,
   );
   assert.match(component, /placeholder="Schedule a task"/);
   assert.match(component, /aria-pressed=\{filter === "active"\}/);

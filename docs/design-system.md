@@ -1,6 +1,6 @@
 # Design system
 
-CheapGPT uses the measured geometry of the current signed-in conversation layout
+CheapLCL uses the measured geometry of the current signed-in conversation layout
 while maintaining its own name and identity.
 
 | Token | Value | Purpose |

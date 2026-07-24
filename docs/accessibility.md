@@ -1,6 +1,6 @@
 # Accessibility
 
-CheapGPT’s controls use native buttons, textareas, form submission, menus, and
+CheapLCL’s controls use native buttons, textareas, form submission, menus, and
 dialogs. Icon-only controls carry accessible names; concise browser tooltips are
 provided where the action benefits from an additional visible label.
 

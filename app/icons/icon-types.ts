@@ -1,3 +1,3 @@
 import type { LucideProps } from "lucide-react";
 
-export type CheapGPTIconProps = LucideProps;
+export type CheapLCLIconProps = LucideProps;

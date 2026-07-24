@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readSourceTree } from "./helpers/source-tree.mjs";
 
-test("the visible product is consistently branded as CheapGPT", async () => {
+test("the visible product is consistently branded as CheapLCL", async () => {
   const files = await readSourceTree();
   const source = files.map((file) => file.source).join("\n");
   const transferReferenceFiles = new Set([
@@ -18,7 +18,7 @@ test("the visible product is consistently branded as CheapGPT", async () => {
     )
     .map((file) => file.source)
     .join("\n");
-  assert.match(source, /CheapGPT/);
+  assert.match(source, /CheapLCL/);
   assert.match(
     files.find(
       (file) => file.path === "app/components/DataTransferDialog.tsx",

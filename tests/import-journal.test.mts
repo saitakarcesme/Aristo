@@ -7,13 +7,13 @@ import {
   type DataImportJournalSnapshot,
 } from "../app/lib/import-journal.ts";
 import { DEFAULT_PREFERENCES } from "../app/lib/constants.ts";
-import type { PersistedCheapGPTState } from "../app/lib/types.ts";
+import type { PersistedCheapLCLState } from "../app/lib/types.ts";
 import {
   emptyWorkspaceData,
   type WorkspaceData,
 } from "../app/lib/workspace-types.ts";
 
-function conversationState(id: string): PersistedCheapGPTState {
+function conversationState(id: string): PersistedCheapLCLState {
   return {
     version: 1,
     activeConversationId: id,
@@ -116,12 +116,12 @@ test("a failed rollback keeps the before-image for next-start recovery", async (
       },
       restorePreviousConversations: async () => undefined,
     }),
-    /reopen CheapGPT to recover/i,
+    /reopen CheapLCL to recover/i,
   );
   assert.ok(journal.current());
 
   let restoredWorkspace: WorkspaceData | null = null;
-  let restoredConversations: PersistedCheapGPTState | null = null;
+  let restoredConversations: PersistedCheapLCLState | null = null;
   assert.equal(
     await recoverDataImport(
       journal.adapter,

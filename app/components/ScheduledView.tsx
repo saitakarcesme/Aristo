@@ -106,7 +106,7 @@ const SCHEDULE_SUGGESTIONS = [
     title: "Email monitor",
     description: "Create a reminder to review important email updates",
     prompt:
-      "Remind me to review important email updates and summarize any email text I paste into CheapGPT.",
+      "Remind me to review important email updates and summarize any email text I paste into CheapLCL.",
     icon: Mail,
   },
   {
@@ -338,7 +338,7 @@ export function ScheduledView({
     containerRef: dialogRef,
     initialFocusRef: editingTask ? firstFieldRef : undefined,
     restoreFocusRef,
-    inertSelector: ".cheapgpt-shell",
+    inertSelector: ".cheaplcl-shell",
     onEscape: closeModal,
   });
 
@@ -762,7 +762,7 @@ export function ScheduledView({
                       <span>
                         <strong>Active</strong>
                         <small>
-                          Run automatically while CheapGPT is open.
+                          Run automatically while CheapLCL is open.
                         </small>
                       </span>
                       <input
@@ -861,7 +861,7 @@ export function ScheduledView({
           <div>
             <h1>Scheduled</h1>
             <p>
-              Create one-time or recurring prompts. They run while CheapGPT is
+              Create one-time or recurring prompts. They run while CheapLCL is
               open.
             </p>
           </div>

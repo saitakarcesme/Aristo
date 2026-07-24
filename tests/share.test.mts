@@ -33,5 +33,5 @@ test("markdownFilename creates a safe useful response filename", () => {
     markdownFilename('  My: "unsafe" / response?  '),
     "my-unsafe-response.md",
   );
-  assert.equal(markdownFilename(""), "cheapgpt-response.md");
+  assert.equal(markdownFilename(""), "cheaplcl-response.md");
 });

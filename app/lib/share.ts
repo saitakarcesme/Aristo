@@ -41,7 +41,7 @@ export function markdownFilename(title: string) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 72)
     .toLowerCase();
-  return `${stem || "cheapgpt-response"}.md`;
+  return `${stem || "cheaplcl-response"}.md`;
 }
 
 export async function writeClipboardText(value: string) {

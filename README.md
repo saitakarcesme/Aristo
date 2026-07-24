@@ -1,6 +1,6 @@
-# CheapGPT
+# CheapLCL
 
-CheapGPT is a private, local-first chat application with a familiar signed-in
+CheapLCL is a private, local-first chat application with a familiar signed-in
 conversation interface. It discovers every model returned by your local Ollama
 installation, preserves each full model name, and streams replies through a
 same-origin server route.
@@ -30,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\pull-rtx3090-models.ps1
 
 ## Product scope
 
-- Signed-in CheapGPT shell without login or upgrade prompts
+- Signed-in CheapLCL shell without login or upgrade prompts
 - Device-local chat history with search, rename, delete, feedback, and
   regeneration
 - Five intelligence levels with automatic local-model selection, plus a picker
@@ -46,22 +46,22 @@ powershell -ExecutionPolicy Bypass -File .\scripts\pull-rtx3090-models.ps1
   history
 - Built-in Plugins plus persistent custom GPTs with instructions and starters
 - Local HTML Sites with create, edit, sandboxed preview, download, and delete
-- Versioned full-workspace CheapGPT backup plus ChatGPT JSON/ZIP chat import
+- Versioned full-workspace CheapLCL backup plus ChatGPT JSON/ZIP chat import
 - Responsive desktop and mobile layouts
 
-Scheduled tasks are executed by the browser while CheapGPT is open; this
+Scheduled tasks are executed by the browser while CheapLCL is open; this
 release does not install an operating-system background service. The Plugins
 catalog contains only tools that actually run on this device. Third-party
-connectors are not shown because CheapGPT does not ship provider OAuth
+connectors are not shown because CheapLCL does not ship provider OAuth
 credentials or an authorization backend.
 
 ChatGPT import focuses on the visible text conversation path. Files, images,
 voice data, tool output, citations, canvases, and alternate branches may not be
 copied from an export.
 
-CheapGPT backups contain conversations, Library/Images/Sites assets, projects,
+CheapLCL backups contain conversations, Library/Images/Sites assets, projects,
 Scheduled tasks and run history, plugin states, and custom GPTs. Older
-chat-only CheapGPT exports remain importable.
+chat-only CheapLCL exports remain importable.
 
 ## Quality checks
 
@@ -79,7 +79,7 @@ complete validation story.
 Chats and workspace data stay in browser IndexedDB on the current device, with
 localStorage used only as a compatibility fallback and migration source. Model
 discovery and generation requests are proxied only to the local Ollama service.
-CheapGPT does not include remote analytics, accounts, cloud storage, or a
+CheapLCL does not include remote analytics, accounts, cloud storage, or a
 remote model provider.
 
 For exact wordmark metrics, the interface currently loads OpenAI Sans at

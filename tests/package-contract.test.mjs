@@ -4,7 +4,7 @@ import { readProjectFile } from "./helpers/source-tree.mjs";
 
 test("the rebuilt package contains only the chat runtime dependencies", async () => {
   const packageJson = JSON.parse(await readProjectFile("package.json"));
-  assert.equal(packageJson.name, "cheapgpt");
+  assert.equal(packageJson.name, "cheaplcl");
   assert.ok(packageJson.dependencies["lucide-react"]);
   for (const removed of ["docx", "exceljs", "pdfmake", "pptxgenjs"]) {
     assert.equal(packageJson.dependencies[removed], undefined);

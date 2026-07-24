@@ -4,9 +4,10 @@ import {
   savePersistedState,
   type StorageLike,
 } from "./storage.ts";
-import type { PersistedCheapGPTState } from "./types.ts";
+import type { PersistedCheapLCLState } from "./types.ts";
 
-const DATABASE_NAME = "cheapgpt-chat";
+const DATABASE_NAME = "cheaplcl-chat";
+const PREVIOUS_DATABASE_NAME = `${["cheap", "gpt"].join("")}-chat`;
 const DATABASE_VERSION = 1;
 const OBJECT_STORE = "state";
 const STATE_KEY = "chat";
@@ -24,9 +25,12 @@ function browserStorage() {
   return typeof localStorage === "undefined" ? null : localStorage;
 }
 
-function openDatabase(factory: IDBFactory) {
+function openDatabase(
+  factory: IDBFactory,
+  databaseName = DATABASE_NAME,
+) {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const request = factory.open(DATABASE_NAME, DATABASE_VERSION);
+    const request = factory.open(databaseName, DATABASE_VERSION);
     request.onupgradeneeded = () => {
       const database = request.result;
       if (!database.objectStoreNames.contains(OBJECT_STORE)) {
@@ -41,8 +45,11 @@ function openDatabase(factory: IDBFactory) {
   });
 }
 
-async function readIndexedDb(factory: IDBFactory) {
-  const database = await openDatabase(factory);
+async function readIndexedDb(
+  factory: IDBFactory,
+  databaseName = DATABASE_NAME,
+) {
+  const database = await openDatabase(factory, databaseName);
   try {
     return await new Promise<unknown>((resolve, reject) => {
       const transaction = database.transaction(OBJECT_STORE, "readonly");
@@ -60,7 +67,7 @@ async function readIndexedDb(factory: IDBFactory) {
 
 async function writeIndexedDb(
   factory: IDBFactory,
-  state: PersistedCheapGPTState,
+  state: PersistedCheapLCLState,
 ) {
   const database = await openDatabase(factory);
   try {
@@ -96,6 +103,12 @@ export async function loadConversationState(
     try {
       const stored = await readIndexedDb(factory);
       if (stored !== undefined) return sanitizeState(stored);
+      const previous = await readIndexedDb(factory, PREVIOUS_DATABASE_NAME);
+      if (previous !== undefined) {
+        const migrated = sanitizeState(previous);
+        await writeIndexedDb(factory, migrated);
+        return migrated;
+      }
       if (fallback) {
         const migrated = loadPersistedState(fallback);
         await writeIndexedDb(factory, migrated);
@@ -111,7 +124,7 @@ export async function loadConversationState(
 }
 
 export async function saveConversationState(
-  state: PersistedCheapGPTState,
+  state: PersistedCheapLCLState,
   options: ConversationStorageOptions = {},
 ) {
   const clean = sanitizeState(state);

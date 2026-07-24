@@ -41,7 +41,7 @@ export async function fetchOllama(init: RequestInit = {}) {
   } catch (error) {
     if (!usesLocalBridge || init.signal?.aborted) throw error;
     throw new Error(
-      "Local Ollama bridge is unavailable. Keep CheapGPT running at localhost:3002, allow local network access, then refresh.",
+      "Local Ollama bridge is unavailable. Keep CheapLCL running at localhost:3002, allow local network access, then refresh.",
       { cause: error },
     );
   }

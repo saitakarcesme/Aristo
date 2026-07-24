@@ -1,23 +1,24 @@
 import {
-  CHEAPGPT_STORAGE_KEY,
-  CHEAPGPT_STORAGE_VERSION,
+  CHEAPLCL_STORAGE_KEY,
+  CHEAPLCL_STORAGE_VERSION,
   DEFAULT_PREFERENCES,
   LEGACY_STORAGE_KEY,
+  PREVIOUS_STORAGE_KEY,
 } from "./constants.ts";
 import type {
-  CheapGPTPreferences,
+  CheapLCLPreferences,
   ChatMessage,
   Conversation,
   IntelligenceLevel,
   MessageTokenUsage,
-  PersistedCheapGPTState,
+  PersistedCheapLCLState,
 } from "./types.ts";
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-export function emptyPersistedState(): PersistedCheapGPTState {
+export function emptyPersistedState(): PersistedCheapLCLState {
   return {
-    version: CHEAPGPT_STORAGE_VERSION,
+    version: CHEAPLCL_STORAGE_VERSION,
     activeConversationId: null,
     conversations: [],
     preferences: { ...DEFAULT_PREFERENCES },
@@ -105,9 +106,9 @@ function cleanConversations(value: unknown) {
     }));
 }
 
-function cleanPreferences(value: unknown): CheapGPTPreferences {
+function cleanPreferences(value: unknown): CheapLCLPreferences {
   if (!value || typeof value !== "object") return { ...DEFAULT_PREFERENCES };
-  const candidate = value as Partial<CheapGPTPreferences>;
+  const candidate = value as Partial<CheapLCLPreferences>;
   const legacy = value as { selectedModel?: unknown };
   const intelligenceLevel = isIntelligenceLevel(candidate.intelligenceLevel)
     ? candidate.intelligenceLevel
@@ -137,11 +138,11 @@ function isIntelligenceLevel(value: unknown): value is IntelligenceLevel {
   );
 }
 
-export function parsePersistedState(value: string | null): PersistedCheapGPTState {
+export function parsePersistedState(value: string | null): PersistedCheapLCLState {
   if (!value) return emptyPersistedState();
   try {
-    const parsed = JSON.parse(value) as Partial<PersistedCheapGPTState>;
-    if (parsed.version !== CHEAPGPT_STORAGE_VERSION) return emptyPersistedState();
+    const parsed = JSON.parse(value) as Partial<PersistedCheapLCLState>;
+    if (parsed.version !== CHEAPLCL_STORAGE_VERSION) return emptyPersistedState();
     const conversations = cleanConversations(parsed.conversations);
     const activeConversationId =
       typeof parsed.activeConversationId === "string" &&
@@ -151,7 +152,7 @@ export function parsePersistedState(value: string | null): PersistedCheapGPTStat
         ? parsed.activeConversationId
         : null;
     return {
-      version: CHEAPGPT_STORAGE_VERSION,
+      version: CHEAPLCL_STORAGE_VERSION,
       activeConversationId,
       conversations,
       preferences: cleanPreferences(parsed.preferences),
@@ -163,15 +164,19 @@ export function parsePersistedState(value: string | null): PersistedCheapGPTStat
 
 export function loadPersistedState(storage: StorageLike) {
   try {
-    const currentValue = storage.getItem(CHEAPGPT_STORAGE_KEY);
+    const currentValue = storage.getItem(CHEAPLCL_STORAGE_KEY);
     if (currentValue !== null) return parsePersistedState(currentValue);
 
-    const legacyValue = storage.getItem(LEGACY_STORAGE_KEY);
+    const previousValue = storage.getItem(PREVIOUS_STORAGE_KEY);
+    const legacyKey =
+      previousValue === null ? LEGACY_STORAGE_KEY : PREVIOUS_STORAGE_KEY;
+    const legacyValue =
+      previousValue ?? storage.getItem(LEGACY_STORAGE_KEY);
     if (legacyValue === null) return emptyPersistedState();
 
     const migrated = parsePersistedState(legacyValue);
     if (savePersistedState(storage, migrated)) {
-      storage.removeItem(LEGACY_STORAGE_KEY);
+      storage.removeItem(legacyKey);
     }
     return migrated;
   } catch {
@@ -181,10 +186,10 @@ export function loadPersistedState(storage: StorageLike) {
 
 export function savePersistedState(
   storage: StorageLike,
-  state: PersistedCheapGPTState,
+  state: PersistedCheapLCLState,
 ) {
   try {
-    storage.setItem(CHEAPGPT_STORAGE_KEY, JSON.stringify(state));
+    storage.setItem(CHEAPLCL_STORAGE_KEY, JSON.stringify(state));
     return true;
   } catch {
     return false;
@@ -193,7 +198,8 @@ export function savePersistedState(
 
 export function clearPersistedState(storage: StorageLike) {
   try {
-    storage.removeItem(CHEAPGPT_STORAGE_KEY);
+    storage.removeItem(CHEAPLCL_STORAGE_KEY);
+    storage.removeItem(PREVIOUS_STORAGE_KEY);
     storage.removeItem(LEGACY_STORAGE_KEY);
     return true;
   } catch {

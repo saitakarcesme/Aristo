@@ -11,10 +11,10 @@ import {
 } from "./workspace-types.ts";
 
 // Kept for backward-compatible imports of the original chat-only backup.
-export const CHEAPGPT_EXPORT_FORMAT = "cheapgpt-conversations";
-export const CHEAPGPT_EXPORT_VERSION = 1;
-export const CHEAPGPT_WORKSPACE_EXPORT_FORMAT = "cheapgpt-workspace";
-export const CHEAPGPT_WORKSPACE_EXPORT_VERSION = 2;
+export const CHEAPLCL_EXPORT_FORMAT = "cheaplcl-conversations";
+export const CHEAPLCL_EXPORT_VERSION = 1;
+export const CHEAPLCL_WORKSPACE_EXPORT_FORMAT = "cheaplcl-workspace";
+export const CHEAPLCL_WORKSPACE_EXPORT_VERSION = 2;
 export const MAX_TRANSFER_FILE_BYTES = 512 * 1024 * 1024;
 export const MAX_ZIP_ENTRY_BYTES = 512 * 1024 * 1024;
 export const MAX_ZIP_COMPRESSION_RATIO = 200;
@@ -25,7 +25,7 @@ export const ZIP_EXTRACTION_HELP =
   "This browser cannot unpack the ZIP. Extract conversations.json from the ChatGPT export and select that JSON file.";
 
 export type ImportMode = "merge" | "replace";
-export type DataTransferSource = "chatgpt" | "cheapgpt";
+export type DataTransferSource = "chatgpt" | "cheaplcl";
 
 export type DataTransferPreview = {
   source: DataTransferSource;
@@ -47,16 +47,16 @@ export type DataTransferPreview = {
   lossWarnings: string[];
 };
 
-export type CheapGPTExportEnvelope = {
-  format: typeof CHEAPGPT_EXPORT_FORMAT;
-  version: typeof CHEAPGPT_EXPORT_VERSION;
+export type CheapLCLExportEnvelope = {
+  format: typeof CHEAPLCL_EXPORT_FORMAT;
+  version: typeof CHEAPLCL_EXPORT_VERSION;
   exportedAt: number;
   conversations: Conversation[];
 };
 
-export type CheapGPTWorkspaceExportEnvelope = {
-  format: typeof CHEAPGPT_WORKSPACE_EXPORT_FORMAT;
-  version: typeof CHEAPGPT_WORKSPACE_EXPORT_VERSION;
+export type CheapLCLWorkspaceExportEnvelope = {
+  format: typeof CHEAPLCL_WORKSPACE_EXPORT_FORMAT;
+  version: typeof CHEAPLCL_WORKSPACE_EXPORT_VERSION;
   exportedAt: number;
   conversations: Conversation[];
   workspace: WorkspaceData;
@@ -154,7 +154,7 @@ function isConversationSource(
   );
 }
 
-function cleanCheapGPTMessage(
+function cleanCheapLCLMessage(
   value: unknown,
   fallbackId: string,
   usedMessageIds: Set<string>,
@@ -214,7 +214,7 @@ function cleanCheapGPTMessage(
   };
 }
 
-function cleanCheapGPTConversation(
+function cleanCheapLCLConversation(
   value: unknown,
   index: number,
   usedConversationIds: Set<string>,
@@ -236,7 +236,7 @@ function cleanCheapGPTConversation(
     usedConversationIds,
   );
   const messages = value.messages.flatMap((message, messageIndex) => {
-    const clean = cleanCheapGPTMessage(
+    const clean = cleanCheapLCLMessage(
       message,
       `${conversationId}-message-${messageIndex + 1}`,
       usedMessageIds,
@@ -260,22 +260,22 @@ function cleanCheapGPTConversation(
   };
 }
 
-export function parseCheapGPTConversations(value: unknown) {
+export function parseCheapLCLConversations(value: unknown) {
   let candidate = value;
-  if (isRecord(value) && value.format === CHEAPGPT_EXPORT_FORMAT) {
-    if (value.version !== CHEAPGPT_EXPORT_VERSION) {
+  if (isRecord(value) && value.format === CHEAPLCL_EXPORT_FORMAT) {
+    if (value.version !== CHEAPLCL_EXPORT_VERSION) {
       throw new DataTransferError(
-        `CheapGPT conversation backup version ${String(value.version)} is not supported.`,
+        `CheapLCL conversation backup version ${String(value.version)} is not supported.`,
       );
     }
     candidate = value.conversations;
   } else if (
     isRecord(value) &&
-    value.format === CHEAPGPT_WORKSPACE_EXPORT_FORMAT
+    value.format === CHEAPLCL_WORKSPACE_EXPORT_FORMAT
   ) {
-    if (value.version !== CHEAPGPT_WORKSPACE_EXPORT_VERSION) {
+    if (value.version !== CHEAPLCL_WORKSPACE_EXPORT_VERSION) {
       throw new DataTransferError(
-        `CheapGPT workspace backup version ${String(value.version)} is not supported.`,
+        `CheapLCL workspace backup version ${String(value.version)} is not supported.`,
       );
     }
     candidate = value.conversations;
@@ -285,12 +285,12 @@ export function parseCheapGPTConversations(value: unknown) {
     );
   }
   if (!Array.isArray(candidate)) {
-    throw new DataTransferError("The CheapGPT export is not a conversation array.");
+    throw new DataTransferError("The CheapLCL export is not a conversation array.");
   }
   const usedConversationIds = new Set<string>();
   const usedMessageIds = new Set<string>();
   return candidate.flatMap((conversation, index) => {
-    const clean = cleanCheapGPTConversation(
+    const clean = cleanCheapLCLConversation(
       conversation,
       index,
       usedConversationIds,
@@ -743,7 +743,7 @@ function workspaceSanitizationWarnings(
 function parseWorkspaceBackup(value: UnknownRecord) {
   if (!isRecord(value.workspace) || value.workspace.version !== 1) {
     throw new DataTransferError(
-      "The CheapGPT workspace backup does not contain a supported workspace.",
+      "The CheapLCL workspace backup does not contain a supported workspace.",
     );
   }
   const workspace = parseWorkspaceData(value.workspace);
@@ -756,20 +756,20 @@ function parseWorkspaceBackup(value: UnknownRecord) {
 export function previewConversationTransfer(value: unknown): DataTransferPreview {
   const source: DataTransferSource =
     isRecord(value) &&
-    (value.format === CHEAPGPT_EXPORT_FORMAT ||
-      value.format === CHEAPGPT_WORKSPACE_EXPORT_FORMAT)
-      ? "cheapgpt"
+    (value.format === CHEAPLCL_EXPORT_FORMAT ||
+      value.format === CHEAPLCL_WORKSPACE_EXPORT_FORMAT)
+      ? "cheaplcl"
       : looksLikeChatGPTExport(value)
         ? "chatgpt"
-        : "cheapgpt";
+        : "cheaplcl";
   const parsedConversations =
     source === "chatgpt"
       ? parseChatGPTConversations(value)
-      : parseCheapGPTConversations(value);
+      : parseCheapLCLConversations(value);
   const includesWorkspace =
     isRecord(value) &&
-    value.format === CHEAPGPT_WORKSPACE_EXPORT_FORMAT &&
-    value.version === CHEAPGPT_WORKSPACE_EXPORT_VERSION;
+    value.format === CHEAPLCL_WORKSPACE_EXPORT_FORMAT &&
+    value.version === CHEAPLCL_WORKSPACE_EXPORT_VERSION;
   const workspaceBackup = includesWorkspace ? parseWorkspaceBackup(value) : null;
   const workspace = workspaceBackup?.workspace ?? null;
   const chatOnlyRelations = includesWorkspace
@@ -789,9 +789,9 @@ export function previewConversationTransfer(value: unknown): DataTransferPreview
     sourceConversationCount - conversations.length,
   );
   const sanitizedMessageCount =
-    source === "cheapgpt" ? messages.length : sourceMessageCount(value);
+    source === "cheaplcl" ? messages.length : sourceMessageCount(value);
   const removedMessageCount =
-    source === "cheapgpt"
+    source === "cheaplcl"
       ? Math.max(0, sourceMessageCount(value) - sanitizedMessageCount)
       : 0;
   const lossWarnings = [
@@ -858,7 +858,7 @@ export function previewConversationTransfer(value: unknown): DataTransferPreview
       : includesWorkspace
         ? lossWarnings
         : [
-            "This is a chat-only CheapGPT export. Projects, Library items, scheduled tasks, plugin states, and custom GPTs are not present and will be left unchanged.",
+            "This is a chat-only CheapLCL export. Projects, Library items, scheduled tasks, plugin states, and custom GPTs are not present and will be left unchanged.",
             ...lossWarnings,
           ];
   return {
@@ -887,50 +887,50 @@ export function previewConversationTransfer(value: unknown): DataTransferPreview
   };
 }
 
-export function serializeCheapGPTConversations(
+export function serializeCheapLCLConversations(
   conversations: Conversation[],
   exportedAt = Date.now(),
 ) {
-  const envelope: CheapGPTExportEnvelope = {
-    format: CHEAPGPT_EXPORT_FORMAT,
-    version: CHEAPGPT_EXPORT_VERSION,
+  const envelope: CheapLCLExportEnvelope = {
+    format: CHEAPLCL_EXPORT_FORMAT,
+    version: CHEAPLCL_EXPORT_VERSION,
     exportedAt,
     conversations,
   };
   return JSON.stringify(envelope, null, 2);
 }
 
-export function createCheapGPTExportBlob(
+export function createCheapLCLExportBlob(
   conversations: Conversation[],
   exportedAt = Date.now(),
 ) {
-  return new Blob([serializeCheapGPTConversations(conversations, exportedAt)], {
+  return new Blob([serializeCheapLCLConversations(conversations, exportedAt)], {
     type: "application/json;charset=utf-8",
   });
 }
 
-export function serializeCheapGPTWorkspace(
+export function serializeCheapLCLWorkspace(
   conversations: Conversation[],
   workspace: WorkspaceData,
   exportedAt = Date.now(),
 ) {
-  const envelope: CheapGPTWorkspaceExportEnvelope = {
-    format: CHEAPGPT_WORKSPACE_EXPORT_FORMAT,
-    version: CHEAPGPT_WORKSPACE_EXPORT_VERSION,
+  const envelope: CheapLCLWorkspaceExportEnvelope = {
+    format: CHEAPLCL_WORKSPACE_EXPORT_FORMAT,
+    version: CHEAPLCL_WORKSPACE_EXPORT_VERSION,
     exportedAt,
-    conversations: parseCheapGPTConversations(conversations),
+    conversations: parseCheapLCLConversations(conversations),
     workspace: parseWorkspaceData(workspace),
   };
   return JSON.stringify(envelope, null, 2);
 }
 
-export function createCheapGPTWorkspaceExportBlob(
+export function createCheapLCLWorkspaceExportBlob(
   conversations: Conversation[],
   workspace: WorkspaceData,
   exportedAt = Date.now(),
 ) {
   return new Blob(
-    [serializeCheapGPTWorkspace(conversations, workspace, exportedAt)],
+    [serializeCheapLCLWorkspace(conversations, workspace, exportedAt)],
     { type: "application/json;charset=utf-8" },
   );
 }
@@ -1155,7 +1155,7 @@ function workspaceWithImportedData(
 /**
  * Applies an inspected transfer as one referentially consistent snapshot.
  * ChatGPT and legacy chat-only backups never clear workspace records, even
- * when "replace" is selected. A v2 CheapGPT workspace backup replaces both
+ * when "replace" is selected. A v2 CheapLCL workspace backup replaces both
  * chats and workspace records.
  */
 export function applyDataTransferImport(

@@ -1,6 +1,6 @@
 import { Ellipsis } from "lucide-react";
-import type { CheapGPTIconProps } from "./icon-types";
+import type { CheapLCLIconProps } from "./icon-types";
 
-export function MoreIcon(props: CheapGPTIconProps) {
+export function MoreIcon(props: CheapLCLIconProps) {
   return <Ellipsis aria-hidden="true" focusable="false" {...props} />;
 }
